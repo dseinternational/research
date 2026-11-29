@@ -33,9 +33,11 @@ The root `pyproject.toml` defines the contributor workspace and its development 
 
 `uv.lock` covers Linux x86_64 and ARM64, Apple silicon macOS, and native Windows x64. CI runs the Python tests on Linux ARM64 and Windows x64.
 
-For Markdown, use the Node.js version in `.nvmrc` and the pnpm version in `package.json`. After installing [pnpm](https://pnpm.io/installation), run the following checks.
+For Markdown checks, use [fnm](https://github.com/Schniz/fnm) for the Node.js version in `.nvmrc` and install [pnpm](https://pnpm.io/installation). `package.json` pins the pnpm version.
 
 ```bash
+fnm install
+fnm use
 pnpm install --frozen-lockfile
 pnpm run spellcheck
 pnpm run format:check

@@ -34,7 +34,7 @@ uv build --package dse-research-utils
 
 The root `pyproject.toml` defines the contributor workspace and its development groups. Each consumer resolves the package requirements from `src/python/pyproject.toml` in its own lockfile.
 
-`uv.lock` covers Linux x86_64 and ARM64, Apple silicon macOS, and native Windows x64. CI runs the Python tests on Linux ARM64 and Windows x64.
+`uv.lock` covers CPython on Linux x86_64 and ARM64, Apple silicon macOS, and native Windows x64. CI runs the Python tests on Linux ARM64 and Windows x64.
 
 For Markdown checks, use [fnm](https://github.com/Schniz/fnm) for the Node.js version in `.nvmrc` and install [pnpm](https://pnpm.io/installation). `package.json` pins the pnpm version.
 

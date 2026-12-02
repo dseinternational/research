@@ -11,6 +11,12 @@ from dse_research_utils.statistics.intervals import hdi_1d
 from dse_research_utils.statistics.rope import rope_card
 
 
+def _number(value: float | str) -> float:
+    """Narrow a numeric ``rope_card`` field, failing when it holds a label."""
+    assert isinstance(value, float)
+    return value
+
+
 def test_rope_card_probabilities_match_definitions():
     rng = np.random.default_rng(0)
     # A positive-leaning effect and its items-scale image.
@@ -65,10 +71,10 @@ def test_rope_card_labels_follow_the_evidence_ladder():
     effect = rng.normal(2.0, 0.5, size=20_000)
     items = rng.normal(3.0, 1.0, size=20_000)
     card = rope_card(effect, items, delta=1.0, ci_prob=0.95)
-    assert card["direction_label"] == evidence_label(card["pd"])
-    assert card["benefit_label"] == evidence_label(card["prob_benefit_ge_delta"])
+    assert card["direction_label"] == evidence_label(_number(card["pd"]))
+    assert card["benefit_label"] == evidence_label(_number(card["prob_benefit_ge_delta"]))
     # favoured_direction fields are present and consistent with pd.
-    fav = favoured_direction(card["pd"])
+    fav = favoured_direction(_number(card["pd"]))
     assert card["favoured_direction"] == fav["favoured_direction"]
     assert card["favoured_direction_label"] == fav["favoured_direction_label"]
 
@@ -78,11 +84,11 @@ def test_rope_card_negative_effect_reads_as_harm():
     effect = rng.normal(-2.0, 0.5, size=20_000)
     items = rng.normal(-3.0, 1.0, size=20_000)
     card = rope_card(effect, items, delta=1.0, ci_prob=0.95)
-    assert card["pd"] < 0.5
+    assert _number(card["pd"]) < 0.5
     assert card["favoured_direction"] == "negative"
     # Harm mass is substantial; benefit mass is negligible.
-    assert card["prob_harm_ge_delta"] > 0.5
-    assert card["prob_benefit_ge_delta"] < 0.05
+    assert _number(card["prob_harm_ge_delta"]) > 0.5
+    assert _number(card["prob_benefit_ge_delta"]) < 0.05
 
 
 def test_rope_card_accepts_list_inputs():

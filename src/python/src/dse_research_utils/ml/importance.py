@@ -71,6 +71,6 @@ def grouped_permutation_importance(
             for _ in range(n_repeats):
                 perm = rng.permutation(n)
                 Xp = X_val.copy()
-                Xp.iloc[:, cols] = X_val.iloc[perm, cols].to_numpy()  # joint block shuffle
+                Xp.iloc[:, cols] = X_val.iloc[perm, list(cols)].to_numpy()  # joint block shuffle
                 deltas[c].append(root_mean_squared_error(y_val, est.predict(Xp)) - base_rmse)
     return {c: np.asarray(v) for c, v in deltas.items()}

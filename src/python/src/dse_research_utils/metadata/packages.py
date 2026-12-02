@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from importlib.metadata import version
+from typing import Literal, overload
 
 import pandas as pd
 
@@ -16,8 +17,14 @@ def get_package_version(pkg_name: str) -> str:
         return "Not found"
 
 
-def get_package_versions(pkg_names: list[str], as_dataframe: bool = False) -> dict | pd.DataFrame:
-    versions = {}
+@overload
+def get_package_versions(pkg_names: list[str], as_dataframe: Literal[False] = False) -> dict[str, str]: ...
+@overload
+def get_package_versions(pkg_names: list[str], as_dataframe: Literal[True]) -> pd.DataFrame: ...
+@overload
+def get_package_versions(pkg_names: list[str], as_dataframe: bool) -> dict[str, str] | pd.DataFrame: ...
+def get_package_versions(pkg_names: list[str], as_dataframe: bool = False) -> dict[str, str] | pd.DataFrame:
+    versions: dict[str, str] = {}
     for pkg in pkg_names:
         versions[pkg] = get_package_version(pkg)
     if as_dataframe:

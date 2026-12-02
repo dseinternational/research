@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Hashable
 from pathlib import Path
 from typing import Any
 
@@ -455,7 +456,7 @@ def style_diagnostics_table(
     styler = df.style.format(precision=precision)
     if "r_hat" in df.columns:
         styler = styler.map(lambda v: _flag(v, rhat_max, above=True), subset=["r_hat"])
-    ess_cols = [c for c in ("ess_bulk", "ess_tail") if c in df.columns]
+    ess_cols: list[Hashable] = [c for c in ("ess_bulk", "ess_tail") if c in df.columns]
     if ess_cols:
         styler = styler.map(lambda v: _flag(v, ess_threshold, above=False), subset=ess_cols)
     styler.set_caption(

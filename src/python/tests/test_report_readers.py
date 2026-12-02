@@ -4,6 +4,7 @@
 """Read states preserve corruption, absence and valid empty/null distinctions."""
 
 import json
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -11,6 +12,13 @@ import pytest
 
 from dse_research_utils.report.data import ReportData
 from dse_research_utils.report.readers import nearest_row, read_csv, read_json
+
+
+def _nearest(frame: pd.DataFrame, **kwargs: Any) -> pd.Series:
+    """Return the row selected by ``nearest_row``, failing when it selects none."""
+    row = nearest_row(frame, **kwargs)
+    assert row is not None
+    return row
 
 
 def test_csv_missing_empty_and_header_only_are_different(tmp_path):
@@ -25,6 +33,7 @@ def test_csv_missing_empty_and_header_only_are_different(tmp_path):
     header.write_text("age_months,median\n", encoding="utf-8")
     present = read_csv(header)
     assert present.status == "present"
+    assert present.value is not None
     assert present.value.empty
     assert present.value.columns.tolist() == ["age_months", "median"]
 
@@ -38,7 +47,8 @@ def test_csv_parser_failure_is_not_a_schema_check(tmp_path):
     short.write_text("name,value\nrow\n", encoding="utf-8")
     result = read_csv(short)
     assert result.status == "present"
-    assert pd.isna(result.value.loc[0, "value"])
+    assert result.value is not None
+    assert result.value.isna().loc[0, "value"]
 
 
 def test_csv_index_column_preserves_lrp_diagnostic_reader_contract(tmp_path):
@@ -46,6 +56,7 @@ def test_csv_index_column_preserves_lrp_diagnostic_reader_contract(tmp_path):
     path.write_text("parameter,mean,r_hat,ess_bulk\nbeta,2.3,1.01,500\n", encoding="utf-8")
     result = read_csv(path, index_col=0)
     assert result.status == "present"
+    assert result.value is not None
     pd.testing.assert_frame_equal(result.value, pd.read_csv(path, index_col=0), check_exact=True)
     assert result.value.index.name == "parameter"
     with pytest.raises(ValueError):
@@ -103,7 +114,9 @@ def test_additive_json_reader_rejects_nonfinite_numbers_without_changing_legacy_
     path.write_text(f'{{"value": {token}}}', encoding="utf-8")
     fact = report.read_json("m", "value")
     assert (fact.status, fact.reason, fact.error_type) == ("invalid", "parse_error", "ValueError")
-    assert not np.isfinite(report.load_json("m", "value")["value"])
+    loaded = report.load_json("m", "value")
+    assert loaded is not None
+    assert not np.isfinite(loaded["value"])
 
 
 def test_json_decoder_recursion_failure_is_an_invalid_parse(tmp_path, monkeypatch):
@@ -145,7 +158,9 @@ def test_report_methods_keep_resolver_defaults_and_legacy_exception_behavior(tmp
     folder.mkdir()
     (folder / "table.csv").write_text("index,value\nrow,2\n", encoding="utf-8")
     (folder / "value.json").write_text("null", encoding="utf-8")
-    assert report.read_summary("m", "table", index_col=0).value.index.tolist() == ["row"]
+    summary = report.read_summary("m", "table", index_col=0).value
+    assert summary is not None
+    assert summary.index.tolist() == ["row"]
     assert report.read_json("m", "value").status == "present"
     assert report.load_json("m", "value") is None
     assert report.read_summary("m", "table", "dev").status == "missing"
@@ -164,9 +179,9 @@ def test_nearest_row_preserves_first_positional_tie_with_duplicate_index_labels(
         index=["same"] * 5,
     )
     original = frame.copy(deep=True)
-    row = nearest_row(frame, key="age", at=18)
+    row = _nearest(frame, key="age", at=18)
     pd.testing.assert_series_equal(row, frame.iloc[1])
-    pd.testing.assert_series_equal(nearest_row(frame, key="age", at=24), frame.iloc[1])
+    pd.testing.assert_series_equal(_nearest(frame, key="age", at=24), frame.iloc[1])
     pd.testing.assert_frame_equal(frame, original)
 
 
@@ -175,25 +190,25 @@ def test_nearest_row_matches_existing_float_query_and_full_row(dtype):
     frame = pd.DataFrame({"age": pd.Series([12, 24, 36], dtype=dtype), "value": [5, 40, 120]})
     for at in (12.0, 18.0, 25.5, 80.0):
         expected = frame.iloc[(frame.age - at).abs().argmin()]
-        pd.testing.assert_series_equal(nearest_row(frame, key="age", at=at), expected)
+        pd.testing.assert_series_equal(_nearest(frame, key="age", at=at), expected)
 
 
 def test_nearest_row_bound_is_optional_inclusive_and_does_not_interpolate():
     frame = pd.DataFrame({"age": [12, 24, 36], "value": [5, 40, 120]})
-    assert nearest_row(frame, key="age", at=50)["value"] == 120
+    assert _nearest(frame, key="age", at=50)["value"] == 120
     assert nearest_row(frame, key="age", at=50, max_distance=13) is None
-    assert nearest_row(frame, key="age", at=50, max_distance=14)["age"] == 36
-    assert nearest_row(frame, key="age", at=24, max_distance=0)["value"] == 40
+    assert _nearest(frame, key="age", at=50, max_distance=14)["age"] == 36
+    assert _nearest(frame, key="age", at=24, max_distance=0)["value"] == 40
 
 
 def test_unsigned_keys_do_not_wrap_below_query():
     frame = pd.DataFrame({"key": np.array([0, 10], dtype=np.uint64), "label": ["near", "far"]})
-    assert nearest_row(frame, key="key", at=2)["label"] == "near"
+    assert _nearest(frame, key="key", at=2)["label"] == "near"
 
 
 def test_signed_absolute_distance_does_not_overflow():
     frame = pd.DataFrame({"key": [np.iinfo(np.int64).min, np.iinfo(np.int64).max], "label": ["far", "near"]})
-    assert nearest_row(frame, key="key", at=0)["label"] == "near"
+    assert _nearest(frame, key="key", at=0)["label"] == "near"
 
 
 @pytest.mark.parametrize("at", [2**63, float(2**63)])
@@ -201,12 +216,12 @@ def test_large_nullable_unsigned_keys_remain_exact(at):
     frame = pd.DataFrame(
         {"key": pd.Series([2**63 + 2, None, 2**63], dtype="UInt64"), "label": ["far", "missing", "near"]}
     )
-    assert nearest_row(frame, key="key", at=at)["label"] == "near"
+    assert _nearest(frame, key="key", at=at)["label"] == "near"
 
 
 def test_float_distance_overflow_uses_nearest_represented_value():
     frame = pd.DataFrame({"key": [-1e308, -9e307], "label": ["far", "near"]})
-    assert nearest_row(frame, key="key", at=1e308)["label"] == "near"
+    assert _nearest(frame, key="key", at=1e308)["label"] == "near"
     assert nearest_row(frame, key="key", at=1e308, max_distance=np.finfo(float).max) is None
 
 
@@ -215,7 +230,7 @@ def test_integral_query_is_not_rounded_into_a_false_float_key_tie():
     # float changes it to the midpoint and would select the first, farther row.
     frame = pd.DataFrame({"key": np.array([2**54, 2**54 + 8], dtype=float), "label": ["far", "near"]})
     assert float(2**54 + 5) == 2**54 + 4
-    assert nearest_row(frame, key="key", at=2**54 + 5)["label"] == "near"
+    assert _nearest(frame, key="key", at=2**54 + 5)["label"] == "near"
 
 
 @pytest.mark.parametrize("at", [np.nan, np.inf, -np.inf])
@@ -244,7 +259,7 @@ def test_ambiguous_columns_and_non_real_queries_are_not_silently_selected():
     with pytest.raises(ValueError, match="one column"):
         nearest_row(pd.DataFrame([[1, 2]], columns=["key", "key"]), key="key", at=1)
     with pytest.raises(TypeError, match="at must"):
-        nearest_row(pd.DataFrame({"key": [1]}), key="key", at="1")
+        nearest_row(pd.DataFrame({"key": [1]}), key="key", at="1")  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError, match="real numbers"):
         nearest_row(pd.DataFrame({"key": [1 + 2j]}), key="key", at=1)
 

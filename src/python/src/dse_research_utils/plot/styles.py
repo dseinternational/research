@@ -9,6 +9,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.rcsetup import cycler
 
 FIGSIZE_XS = (2.913, 2.060)  # 74mm x 52mm (A8 landscape)
 FIGSIZE_SM = (4.134, 2.923)  # 105mm x 74mm (A7 landscape)
@@ -157,7 +158,7 @@ DEFAULT_STYLE_DICT = {
     "axes.grid.which": "major",
     "axes.facecolor": BACKGROUND_COLOUR,
     "axes.edgecolor": LINE_COLOUR,
-    "axes.prop_cycle": mpl.cycler(color=CHART_COLOURS),
+    "axes.prop_cycle": cycler(color=CHART_COLOURS),
     "axes.linewidth": 0,
     # Grid
     "grid.linestyle": "-",

@@ -14,7 +14,7 @@ import pymc as pm
 from numpy.typing import ArrayLike
 
 
-def _finite_real(value: Real, name: str) -> float:
+def _finite_real(value: object, name: str) -> float:
     if isinstance(value, bool | np.bool_) or not isinstance(value, Real):
         raise ValueError(f"{name} must be a finite real number")
     try:

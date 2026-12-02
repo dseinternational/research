@@ -75,7 +75,7 @@ class TestReportingConfiguration:
                 model_name="m",
                 config_name="c",
                 output_root_dir="/tmp/out",
-                interval_kind="quantile",  # type: ignore[arg-type]
+                interval_kind="quantile",  # ty: ignore[invalid-argument-type]
             )
 
     def test_hdi_field_is_gone(self) -> None:
@@ -87,5 +87,5 @@ class TestReportingConfiguration:
                 model_name="m",
                 config_name="c",
                 output_root_dir="/tmp/out",
-                hdi=0.95,  # type: ignore[call-arg]
+                hdi=0.95,  # ty: ignore[unknown-argument]
             )

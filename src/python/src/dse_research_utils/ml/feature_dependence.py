@@ -223,7 +223,7 @@ def mutual_info_dissimilarity(
     See https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.mutual_info_regression.html.
     """
     # Accept DataFrames or ndarrays uniformly.
-    if hasattr(X, "iloc"):
+    if isinstance(X, pd.DataFrame):
         n_features = X.shape[1]
         target_column = lambda i: X.iloc[:, i]  # noqa: E731
     else:

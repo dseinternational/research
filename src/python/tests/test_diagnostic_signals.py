@@ -22,12 +22,16 @@ def test_bfmi_uses_named_axes_and_keeps_chain_order():
     expected = [float(np.sum(np.diff(values) ** 2) / np.sum((values - values.mean()) ** 2)) for values in energy.values]
     for array in (energy, energy.transpose("draw", "chain")):
         trace = SimpleNamespace(sample_stats=xr.Dataset({"energy": array}))
-        np.testing.assert_allclose(bfmi_per_chain(trace), expected)
+        result = bfmi_per_chain(trace)
+        assert result is not None
+        np.testing.assert_allclose(result, expected)
 
 
 def test_bfmi_single_chain_constant_energy_and_missing_energy():
     trace = SimpleNamespace(sample_stats=xr.Dataset({"energy": ("draw", [1, 1, 1])}))
-    assert np.isnan(bfmi_per_chain(trace)[0])
+    result = bfmi_per_chain(trace)
+    assert result is not None
+    assert np.isnan(result[0])
     assert bfmi_per_chain(SimpleNamespace()) is None
     assert bfmi_per_chain(SimpleNamespace(sample_stats=xr.Dataset())) is None
 

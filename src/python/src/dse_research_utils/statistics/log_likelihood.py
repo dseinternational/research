@@ -79,7 +79,8 @@ def _label_index(values: _UnitIds, label: str, *, unique: bool = False) -> pd.In
     if isinstance(values, np.ndarray) and values.ndim != 1:
         raise ValueError(f"{label} must be one-dimensional")
     try:
-        index = values if isinstance(values, pd.Index) else pd.Index(values, tupleize_cols=False)
+        # pandas accepts any sequence of hashable labels; the stubs list specific scalar types.
+        index = values if isinstance(values, pd.Index) else pd.Index(values, tupleize_cols=False)  # ty: ignore[no-matching-overload]
         for value in index:
             hash(value)
         missing = (
@@ -255,7 +256,9 @@ def aggregate_log_likelihood(
                 if factor.event_dims:
                     event_axes = tuple(range(len(sample_dims) + 1, values.ndim))
                     values = values.sum(axis=event_axes)
-                np.add.at(combined, (*((slice(None),) * len(sample_dims)), positions), values)
+                # ufunc.at accepts an index tuple; the NumPy stubs declare integer array-likes only.
+                indices = (*((slice(None),) * len(sample_dims)), positions)
+                np.add.at(combined, indices, values)  # ty: ignore[invalid-argument-type]
         except FloatingPointError as exc:
             raise ValueError("Log likelihood aggregation overflowed or produced an invalid sum") from exc
     if not covered.all():

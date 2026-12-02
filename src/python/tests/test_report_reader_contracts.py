@@ -48,6 +48,7 @@ def test_late_withholding_changes_the_local_view_without_changing_read_facts(tmp
     assert _local_report_view(fact, released=True)[0] == "present"
     assert _local_report_view(fact, released=False)[0] == "withheld"
     assert fact.status == "present"
+    assert fact.value is not None
     assert fact.value.iloc[0, 0] == 2.5
 
 
@@ -59,6 +60,7 @@ def test_failed_gate_keeps_only_report_selected_diagnostics_visible(tmp_path):
     state, displayed = _local_report_view(diagnostic, released=False)
     assert state == "present" and "r_hat" in displayed and "ess_bulk" in displayed
     assert "mean" not in displayed and "9.0" not in displayed
+    assert diagnostic.value is not None
     assert diagnostic.value.columns.tolist() == ["mean", "r_hat", "ess_bulk"]
     assert _local_report_view(read_csv(tmp_path / "ppc_summary.csv"), released=False)[0] == "present"
     unknown = read_csv(tmp_path / "unknown_future_result.csv")
@@ -83,7 +85,9 @@ def test_comparison_row_adapter_preserves_vg_renaming_and_full_row(tmp_path):
     path = tmp_path / "comparison.csv"
     path.write_text("age_months,median,ci_lo,ci_hi\n24,4,2,6\n12,1,0,2\n36,8,5,11\n", encoding="utf-8")
     table = read_csv(path).value
+    assert table is not None
     renamed = table.rename(columns={"median": "d_median", "ci_lo": "d_ci_lo", "ci_hi": "d_ci_hi"})
     row = nearest_row(renamed, key="age_months", at=18)
+    assert row is not None
     expected = pd.Series({"age_months": 24, "d_median": 4, "d_ci_lo": 2, "d_ci_hi": 6}, name=0)
     pd.testing.assert_series_equal(row, expected)

@@ -18,7 +18,7 @@ from dse_research_utils.console.console import (
 )
 
 
-def _text_stream(encoding: str) -> io.TextIOWrapper:
+def _text_stream(encoding: str) -> io.TextIOWrapper[io.BytesIO]:
     """A writable text stream with a real encoding, standing in for ``sys.stdout``."""
     return io.TextIOWrapper(io.BytesIO(), encoding=encoding, newline="")
 

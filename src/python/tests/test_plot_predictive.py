@@ -41,7 +41,7 @@ def test_random_seed_is_deterministic() -> None:
         random_seed=42,
     )
     ax1 = fig1.axes[0]
-    ys1 = [tuple(line.get_ydata()) for line in ax1.lines]
+    ys1 = [tuple(np.asarray(line.get_ydata())) for line in ax1.lines]
     plt.close(fig1)
 
     fig2 = plot_prior_samples_binomial(
@@ -53,7 +53,7 @@ def test_random_seed_is_deterministic() -> None:
         random_seed=42,
     )
     ax2 = fig2.axes[0]
-    ys2 = [tuple(line.get_ydata()) for line in ax2.lines]
+    ys2 = [tuple(np.asarray(line.get_ydata())) for line in ax2.lines]
     plt.close(fig2)
 
     assert ys1 == ys2

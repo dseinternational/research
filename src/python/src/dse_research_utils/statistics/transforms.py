@@ -11,6 +11,7 @@ These are deliberately distinct from the PyMC-graph ``logit`` in
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import overload
 
 import numpy as np
 import pandas as pd
@@ -85,9 +86,14 @@ def invlogit(x: float | np.ndarray) -> float | np.ndarray:
 
     For symbolic PyMC model expressions, use ``pm.math.sigmoid`` instead.
     """
-    return expit(x)
+    # ty does not match scipy-stubs' optype `JustFloat` overloads, so a float argument finds no overload.
+    return expit(x)  # ty: ignore[no-matching-overload]
 
 
+@overload
+def convert_to_categorical(data: pd.DataFrame) -> pd.DataFrame: ...
+@overload
+def convert_to_categorical(data: pd.Series) -> pd.Series: ...
 def convert_to_categorical(
     data: pd.DataFrame | pd.Series,
 ) -> pd.DataFrame | pd.Series:

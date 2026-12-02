@@ -17,6 +17,8 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
+type _RealScalar = float | Fraction | np.integer | np.floating | np.bool_
+
 
 @dataclass(frozen=True)
 class FileRead[T]:
@@ -138,15 +140,15 @@ def read_json(path: str | os.PathLike[str]) -> FileRead[Any]:
     return FileRead(source, "present", value)
 
 
-def _exact_number(value: Real) -> Fraction:
-    if isinstance(value, Integral | np.bool_):
+def _exact_number(value: _RealScalar) -> Fraction:
+    if isinstance(value, Integral | np.integer | np.bool_):
         return Fraction(int(value))
     if isinstance(value, Fraction):
         return value
     return Fraction(*value.as_integer_ratio())
 
 
-def _finite_number(value: Real) -> bool:
+def _finite_number(value: _RealScalar) -> bool:
     return True if isinstance(value, Integral | Fraction | np.bool_) else bool(np.isfinite(value))
 
 
@@ -208,7 +210,9 @@ def nearest_row(
     keys = pd.to_numeric(column, errors="coerce")
     if keys.dtype.kind == "c":
         raise TypeError("key values must be real numbers")
-    positions = np.flatnonzero(np.isfinite(keys).fillna(False).to_numpy(dtype=bool))
+    # NumPy ufuncs return a Series for a Series argument; the stubs declare an ndarray.
+    finite = np.isfinite(keys).fillna(False)  # ty: ignore[missing-attribute]
+    positions = np.flatnonzero(finite.to_numpy(dtype=bool))
     if not len(positions):
         return None
     candidates = keys.iloc[positions]

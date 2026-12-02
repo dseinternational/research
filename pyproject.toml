@@ -26,7 +26,8 @@ dev = [
     "pandas-stubs>=3.1.0.261029",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
-    "scipy-stubs>=1.18.1.1"
+    "scipy-stubs>=1.18.1.1",
+    "ty>=1.0.0"
 ]
 # Pure-Python tail used by research work in this repo (notebooks, scratch
 # analyses) but not by the library itself, so it stays out of the package.
@@ -65,3 +66,26 @@ filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::PendingDeprecationWarning",
 ]
+
+# ty reads this table from the command line and from its language server, so
+# editor diagnostics match CI. Do not set `ty.configuration` in editor
+# settings: inline editor configuration overrides this table.
+[tool.ty.environment]
+# Resolve platform-specific code for every supported OS, so Windows and macOS
+# editors report the same diagnostics as Linux CI.
+python-platform = "all"
+root = ["src/python/src"]
+
+[tool.ty.src]
+include = ["src/python/src", "src/python/tests"]
+
+[tool.ty.rules]
+# Require rule names in suppressions, and report names or imports that are
+# unbound on some paths. Other rules keep ty's default levels.
+blanket-ignore-comment = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+
+[tool.ty.terminal]
+# Fail on warnings as well as errors, including unused suppressions.
+error-on-warning = true

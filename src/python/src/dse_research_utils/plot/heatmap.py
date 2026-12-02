@@ -63,6 +63,7 @@ def plot_heatmap(
     Returns
     -------
     fig, ax
+        The top-level figure, including when ``ax`` belongs to a subfigure, and the axes.
     """
     n = len(labels)
     idx = np.arange(n)
@@ -72,7 +73,9 @@ def plot_heatmap(
         sz = figsize or (side + 1.5, side)  # extra width for colorbar
         fig, ax = plt.subplots(figsize=sz)
     else:
-        fig = ax.get_figure()
+        fig = ax.get_figure(root=True)
+        if fig is None:
+            raise ValueError("ax must belong to a figure")
 
     with plt.rc_context(
         {

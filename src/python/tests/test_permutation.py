@@ -3,6 +3,8 @@
 
 """Permutation evaluation contracts independent of donor-generation policy."""
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -26,7 +28,7 @@ def _fixture():
 
 
 def _heldout(frame, target, plan, **kwargs):
-    options = {
+    options: dict[str, Any] = {
         "donor_indices": {"signal": plan},
         "predict": _predict,
         "score": _rmse,
@@ -222,7 +224,7 @@ def test_partial_oof_coverage_uses_declared_rows_even_with_unscored_missing_targ
 def test_global_subject_donors_detect_signal_in_singleton_child_folds():
     frame = pd.DataFrame({"child_signal": [0.0, 1.0, 2.0, 3.0]})
     rows = [[0], [1], [2], [3]]
-    common = dict(predict=_predict, score=_rmse, score_direction="lower_is_better")
+    common: dict[str, Any] = dict(predict=_predict, score=_rmse, score_direction="lower_is_better")
     identity = pooled_oof_permutation_deltas(
         ["child_signal"] * 4,
         frame,
@@ -263,7 +265,7 @@ def test_unequal_subject_donors_may_repeat_rows_without_being_repaired():
 
 def test_reusing_explicit_plans_reproduces_deltas_independently_of_block_iteration_order():
     frame, target, plan = _fixture()
-    common = dict(predict=_predict, score=_rmse, score_direction="lower_is_better")
+    common: dict[str, Any] = dict(predict=_predict, score=_rmse, score_direction="lower_is_better")
     result = heldout_permutation_deltas(
         "signal",
         frame,
@@ -499,7 +501,7 @@ def test_boolean_series_targets_and_predictions_have_consistent_numeric_handling
 
 
 @pytest.mark.skipif(
-    np.finfo(np.longdouble).max <= np.finfo(np.float64).max,
+    bool(np.finfo(np.longdouble).max <= np.finfo(np.float64).max),
     reason="This platform does not provide a wider floating-point dtype than float64",
 )
 @pytest.mark.parametrize("kind", ["target", "prediction"])
@@ -527,5 +529,12 @@ def test_scoring_contract_is_explicit_and_checked_even_without_blocks():
     frame, target, _ = _fixture()
     with pytest.raises(ValueError, match="score_direction"):
         heldout_permutation_deltas(
-            "signal", frame, target, {}, donor_indices={}, predict=_predict, score=_rmse, score_direction="higher"
+            "signal",
+            frame,
+            target,
+            {},
+            donor_indices={},
+            predict=_predict,
+            score=_rmse,
+            score_direction="higher",  # ty: ignore[invalid-argument-type]
         )

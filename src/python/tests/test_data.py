@@ -26,7 +26,8 @@ class TestBinomialModelData:
         assert isinstance(m.y_obs, np.ndarray)
 
     def test_converts_lists_to_arrays(self) -> None:
-        m = BinomialModelData(X_obs=[[1.0], [2.0]], y_obs=[0, 1], n_trials=5)
+        # The fields declare the stored arrays; __post_init__ converts array-likes.
+        m = BinomialModelData(X_obs=[[1.0], [2.0]], y_obs=[0, 1], n_trials=5)  # ty: ignore[invalid-argument-type]
         assert isinstance(m.X_obs, np.ndarray)
         assert isinstance(m.y_obs, np.ndarray)
 
@@ -88,5 +89,5 @@ class TestBinomialModelData:
             BinomialModelData(
                 X_obs=np.array([[1.0], [2.0]]),
                 y_obs=np.array([0, 1]),
-                n_trials=n_trials,
+                n_trials=n_trials,  # ty: ignore[invalid-argument-type]
             )

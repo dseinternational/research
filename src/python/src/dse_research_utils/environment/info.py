@@ -7,6 +7,7 @@ Module for gathering and reporting environment information.
 
 import platform
 import sys
+from typing import Any, Literal, overload
 
 import pandas as pd
 import psutil
@@ -33,7 +34,13 @@ def get_execution_context() -> str:
         return "script"
 
 
-def get_environment_info(as_dataframe: bool = False) -> dict | pd.DataFrame:
+@overload
+def get_environment_info(as_dataframe: Literal[False] = False) -> dict[str, Any]: ...
+@overload
+def get_environment_info(as_dataframe: Literal[True]) -> pd.DataFrame: ...
+@overload
+def get_environment_info(as_dataframe: bool) -> dict[str, Any] | pd.DataFrame: ...
+def get_environment_info(as_dataframe: bool = False) -> dict[str, Any] | pd.DataFrame:
     vm = psutil.virtual_memory()
     environment = {
         "platform": platform.platform(),

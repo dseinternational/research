@@ -4,6 +4,7 @@
 """Publication checks retain browser filenames and expose incomplete bundles."""
 
 from contextlib import nullcontext
+from email.message import Message
 from io import BytesIO
 from types import SimpleNamespace
 from urllib.error import HTTPError, URLError
@@ -167,7 +168,10 @@ def test_invalid_verification_paths_raise_before_any_request(path):
     requested = []
     with pytest.raises(ValueError):
         verify_published_assets(
-            "https://example.org/report", ["valid.png", path], fetch_status=lambda *a: requested.append(a)
+            # The recording fetcher must never be called, so it need not return a status.
+            "https://example.org/report",
+            ["valid.png", path],
+            fetch_status=lambda *a: requested.append(a),  # ty: ignore[invalid-argument-type]
         )
     assert requested == []
 
@@ -203,7 +207,7 @@ def test_http_status_transport_errors_deduplication_and_no_error_message_leak():
         if url.endswith("status.png"):
             return 503
         if url.endswith("error.png"):
-            raise HTTPError(url, 404, "private message", {}, body)
+            raise HTTPError(url, 404, "private message", Message(), body)
         if url.endswith("timeout.png"):
             raise TimeoutError("private message")
         if url.endswith("network.png"):

@@ -35,20 +35,20 @@ research = [
     "formulaic>=1.2.2",
     "mpmath>=1.4.1",
     "pingouin>=0.7.0",
-    "plotly>=7.1.0",
+    "plotly>=7.2.0",
     "pyxlsb>=1.0.10"
 ]
 
 [tool.uv]
 package = false
 default-groups = ["dev", "research"]
-# Resolve the workspace lock for these platforms. Intel macOS and Windows
-# ARM64 are outside this set.
+# Resolve only for CPython, which the JAX extra requires. Intel macOS and
+# Windows ARM64 are outside the supported platforms.
 environments = [
-    "sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "sys_platform == 'linux' and platform_machine == 'aarch64'",
-    "sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "sys_platform == 'win32' and platform_machine == 'AMD64'"
+    "platform_python_implementation == 'CPython' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "platform_python_implementation == 'CPython' and sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "platform_python_implementation == 'CPython' and sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "platform_python_implementation == 'CPython' and sys_platform == 'win32' and platform_machine == 'AMD64'"
 ]
 
 [tool.uv.workspace]

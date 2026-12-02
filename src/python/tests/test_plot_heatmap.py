@@ -4,6 +4,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib.colors import CenteredNorm
 
 from dse_research_utils.plot.heatmap import plot_heatmap
 
@@ -30,7 +31,9 @@ def test_plot_heatmap_centres_a_diverging_scale():
     fig, ax = plot_heatmap(m, ["a", "b"], "Correlation", centre=0.0)
     image = ax.images[0]
     assert image.get_cmap().name == "dse_diverging"
-    assert image.norm.vcenter == 0.0
+    norm = image.norm
+    assert isinstance(norm, CenteredNorm)
+    assert norm.vcenter == 0.0
     # Symmetric about the centre, so equal and opposite values take mirrored colours.
-    assert image.norm(1.0) == pytest.approx(1 - image.norm(-1.0))
+    assert norm(1.0) == pytest.approx(1 - norm(-1.0))
     plt.close(fig)

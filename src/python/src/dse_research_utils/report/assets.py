@@ -130,7 +130,9 @@ class _References(HTMLParser):
                     self.references.append((tag, attribute, attributes[attribute], "resource", "unsupported_srcset"))
 
 
-def _local_target(target: str, page: Path, root: Path) -> tuple[str, str | None, str | None]:
+def _local_target(
+    target: str, page: Path, root: Path
+) -> tuple[Literal["present", "missing", "external", "invalid"], str | None, str | None]:
     target = target.strip(" \t\n\r\f")
     if any(ord(char) < 32 or ord(char) == 127 for char in target) or "\\" in target:
         return "invalid", None, "invalid_url"
@@ -247,7 +249,7 @@ def inspect_local_assets(
             required = kind == "resource" or include_navigation or (follow_pages and is_page)
             if unsupported:
                 status, relative, reason = "unsupported", None, unsupported
-            if follow_pages and is_page and status == "present" and relative not in scheduled:
+            if follow_pages and is_page and status == "present" and relative is not None and relative not in scheduled:
                 next_page = local_root / relative
                 if next_page.resolve() in ancestry:
                     status, reason = "unsupported", "cyclic_page_alias"

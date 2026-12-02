@@ -32,7 +32,8 @@ def beta_binomial_from_p(
     p_clip = pm.math.clip(p, EPSILON, 1 - EPSILON)
     alpha = p_clip * kappa
     beta = (1 - p_clip) * kappa
-    return pm.BetaBinomial(
+    # PyMC distribution constructors return the registered TensorVariable; ty infers the class instance.
+    return pm.BetaBinomial(  # ty: ignore[invalid-explicit-return]
         name,
         n=n_trials,
         alpha=alpha,

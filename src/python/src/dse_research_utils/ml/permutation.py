@@ -104,7 +104,7 @@ def _blocks_and_donors(
     for key, labels in column_blocks.items():
         if isinstance(labels, str):
             raise TypeError("Each column block must be a sequence of column labels, not a string")
-        columns = frame.columns.get_indexer(list(labels))
+        columns = frame.columns.get_indexer(pd.Index(list(labels)))
         if not len(columns):
             raise ValueError("Column blocks must not be empty; filter absent blocks explicitly")
         if np.any(columns < 0):

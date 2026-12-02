@@ -200,7 +200,7 @@ class TestInterval1d:
 
     def test_rejects_unknown_kind(self) -> None:
         with pytest.raises(ValueError, match="kind"):
-            interval_1d([1.0, 2.0, 3.0], 0.9, "quantile")  # type: ignore[arg-type]
+            interval_1d([1.0, 2.0, 3.0], 0.9, "quantile")  # ty: ignore[invalid-argument-type]
 
 
 class TestBands:
@@ -253,7 +253,8 @@ class TestSummariseBands:
             samples = samples.T
         result = summarise_bands(samples, np.array([1.0]), sample_axis=sample_axis)
         assert result.loc[0, "median"] == 0.5
-        assert result.loc[0, "ci_lo"] <= result.loc[0, "median"] <= result.loc[0, "ci_hi"]
+        row = result.loc[0]
+        assert row["ci_lo"] <= row["median"] <= row["ci_hi"]
 
     def test_columns_and_grid(self) -> None:
         rng = np.random.default_rng(17)

@@ -24,6 +24,7 @@ import numpy as np
 import preliz as pz
 import pymc as pm
 import pytensor.tensor as pt
+from numpy.typing import ArrayLike
 from preliz.distributions.distributions import Continuous
 
 from dse_research_utils.statistics.models.hsgp_design import calibrate_hsgp_1d
@@ -56,7 +57,7 @@ def _approx_hsgp_params(
 
 def build_hsgp_1d(
     name: str,
-    X: np.ndarray,
+    X: ArrayLike,
     *,
     m: int = 20,
     c: float = 1.5,

@@ -71,6 +71,7 @@ Start every Python source file with these headers.
 - Use `plot.styles` for colours. The Python readme explains which palette to use. Update `plot/design_tokens/` by copying the released colour file from `dsegroup/apps-common` and updating `design-tokens.pin.json` together.
 - Start notebooks with `init_workbook()` and scripts with `init_script()` from `environment.setup`. Both apply the default plot style. Notebooks also report environment information.
 - Follow the Ruff settings in `src/python/pyproject.toml`, including the 120-character line limit and the annotation exemption for tests.
+- Keep `uv run ty check` free of diagnostics. Fix the code or annotation first. For an inaccurate third-party stub or a test that passes invalid input deliberately, add `# ty: ignore[rule-name]` on the reported line and a comment giving the reason. Configure ty in the root `pyproject.toml`, which both CI and the editor language server read.
 - Read reporting defaults from `ReportingConfiguration` and sampling presets from `statistics.models.sampling`. Pass interval coverage and kind explicitly when tables and figures must agree. Check convergence after sampling.
 
 ## .NET configuration

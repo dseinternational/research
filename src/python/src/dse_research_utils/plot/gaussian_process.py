@@ -126,8 +126,8 @@ def plot_kernel_function(
     if ax is not None:
         plt.sca(ax)
     plot_line(distances, covariance[0, :], label=label, **line_kwargs)
-    plt.xlim([0, max_distance])
-    plt.ylim([-0.05, 1.05])
+    plt.xlim((0, max_distance))
+    plt.ylim((-0.05, 1.05))
     plt.xlabel("|X1-X2|")
     plt.ylabel("covariance")
     if label is not None:
@@ -174,10 +174,12 @@ def plot_gaussian_process(
 
     # Add any training data points, if provided
     if X_obs is not None:
+        if Y_obs is None:
+            raise ValueError("Y_obs is required when X_obs is given")
         plot_scatter(X_obs, Y_obs, color="k", label="observations", zorder=100, alpha=1)
 
-    plt.xlim([X.min(), X.max()])
-    plt.ylim([-5, 5])
+    plt.xlim((X.min(), X.max()))
+    plt.ylim((-5, 5))
     plt.xlabel("x")
     plt.ylabel("y")
     plt.legend()

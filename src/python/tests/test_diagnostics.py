@@ -79,7 +79,10 @@ def test_bfmi_respects_named_dimensions():
     trace = _make_trace()
     transposed = trace.copy()
     transposed["sample_stats"] = trace.sample_stats.to_dataset().transpose("draw", "chain")
-    np.testing.assert_allclose(_bfmi_per_chain(transposed), _bfmi_per_chain(trace))
+    actual = _bfmi_per_chain(transposed)
+    expected = _bfmi_per_chain(trace)
+    assert actual is not None and expected is not None
+    np.testing.assert_allclose(actual, expected)
 
 
 @pytest.mark.parametrize("missing", ["r_hat", "ess_bulk", "ess_tail"])
@@ -196,7 +199,8 @@ def test_amended_json_sanitises_nested_nonfinite_values_and_cache(tmp_path):
     text = (tmp_path / "diagnostics_summary.json").read_text()
     assert "NaN" not in text and "Infinity" not in text
     assert json.loads(text) == result
-    assert np.isnan(updates["extra"]["values"][0])
+    first = updates["extra"]["values"][0]
+    assert isinstance(first, float) and np.isnan(first)
 
 
 def test_atomic_writer_preserves_diagnostic_json_encoding(tmp_path):

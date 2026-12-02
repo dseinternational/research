@@ -39,6 +39,7 @@ def test_interpolated_interval_mass_can_be_below_nominal():
     np.testing.assert_allclose(result.upper, [[0.95]])
     assert result.predictive_mass.item() == 0
     assert not result.inside.item()
+    assert result.midpoint_pit is not None
     assert result.midpoint_pit.item() == 0.25
 
 
@@ -81,6 +82,7 @@ def test_float32_reductions_and_midpoint_operation_order_match_existing_calibrat
     assert result.predictive_mean.item() == draws.mean(axis=1).item() == 0.0
     assert result.predictive_mean.item() != draws.astype(float).mean(axis=1).item()
     result = predictive_observation_checks([1], [np.arange(5)], interval_probs=(0.5,), pit_method="midpoint")
+    assert result.midpoint_pit is not None
     assert result.midpoint_pit.item() == 0.30000000000000004
 
 
@@ -179,7 +181,7 @@ def test_invalid_chunk_size(chunk_size, error):
 
 def test_midpoint_pit_requires_an_explicit_supported_method():
     with pytest.raises(ValueError, match="pit_method"):
-        predictive_observation_checks([1], [[0, 1]], interval_probs=(0.9,), pit_method="randomised")
+        predictive_observation_checks([1], [[0, 1]], interval_probs=(0.9,), pit_method="randomised")  # ty: ignore[invalid-argument-type]
 
 
 def test_missing_observation_filter_is_explicit_and_retains_row_identity():

@@ -3,6 +3,7 @@
 
 import numpy as np
 import pandas as pd
+from pandas.api.typing import DataFrameGroupBy
 from scipy.stats import anderson, kurtosis, shapiro, skew
 from sklearn.neighbors import KernelDensity
 
@@ -98,7 +99,7 @@ def describe(series: list[float] | np.ndarray | pd.Series, alpha: float) -> pd.S
     series_non_na = series.dropna()
     n = len(series_non_na)
 
-    stats = series_non_na.describe()
+    stats: pd.Series = series_non_na.describe()
     stats["n_non_na"] = n
     stats["range"] = stats["max"] - stats["min"]
     stats["range_std"] = stats["range"] / stats["std"] if stats["std"] != 0 else np.nan
@@ -125,7 +126,8 @@ def describe(series: list[float] | np.ndarray | pd.Series, alpha: float) -> pd.S
         stats["shapiro_normality"] = shapiro_result.pvalue > alpha
 
     try:
-        anderson_result = anderson(series_non_na, method="interpolate")
+        # scipy-stubs 1.18.1.1 spell this method "interpolated"; SciPy accepts only "interpolate".
+        anderson_result = anderson(series_non_na, method="interpolate")  # ty: ignore[no-matching-overload]
         stats["anderson_stat"] = anderson_result.statistic
         stats["anderson_pvalue"] = anderson_result.pvalue
     except Exception:
@@ -156,6 +158,6 @@ def describe_all(df: pd.DataFrame, alpha: float) -> pd.DataFrame:
     return df[numeric_cols].apply(lambda col: describe(col, alpha))
 
 
-def describe_all_grouped(df: pd.core.groupby.DataFrameGroupBy, alpha: float) -> pd.DataFrame:
+def describe_all_grouped(df: DataFrameGroupBy, alpha: float) -> pd.DataFrame:
     """Apply :func:`describe_all` within each group of a ``groupby`` object."""
-    return df.apply(lambda group: describe_all(group, alpha), include_groups=False)
+    return df.apply(lambda group: describe_all(group, alpha))

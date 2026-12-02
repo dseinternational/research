@@ -27,8 +27,8 @@ def test_gaussian_process_accepts_numpy_samples():
         samples = np.array([x, x**2])
         plot_gaussian_process(x, samples=samples)
         assert len(ax.lines) == 4
-        np.testing.assert_allclose(ax.lines[1].get_ydata(), samples[0])
-        np.testing.assert_allclose(ax.lines[3].get_ydata(), samples[1])
+        np.testing.assert_allclose(np.asarray(ax.lines[1].get_ydata()), samples[0])
+        np.testing.assert_allclose(np.asarray(ax.lines[3].get_ydata()), samples[1])
     finally:
         plt.close(fig)
 

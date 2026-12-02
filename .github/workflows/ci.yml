@@ -69,9 +69,14 @@ jobs:
       - name: Run pytest
         run: uv run --no-sync pytest
 
-      # Lint and format results do not depend on the OS, so check them once.
+      # Lint, format and type results do not depend on the OS, so check them once.
+      # ty checks every platform because pyproject.toml sets python-platform = "all".
       - name: Check Python lint and formatting
         if: runner.os == 'Linux'
         run: |
           uv run --no-sync ruff check src/python
           uv run --no-sync ruff format --check src/python
+
+      - name: Check Python types
+        if: runner.os == 'Linux'
+        run: uv run --no-sync ty check --output-format github

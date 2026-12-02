@@ -18,14 +18,15 @@ helpers.
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from dse_research_utils.statistics.evidence import evidence_label, favoured_direction
 from dse_research_utils.statistics.intervals import eti_bands, hdi_1d
 
 
 def rope_card(
-    effect_draws: np.ndarray,
-    items: np.ndarray,
+    effect_draws: ArrayLike,
+    items: ArrayLike,
     *,
     delta: float,
     ci_prob: float = 0.89,
@@ -53,9 +54,9 @@ def rope_card(
 
     Parameters
     ----------
-    effect_draws : numpy.ndarray
+    effect_draws : array-like
         Native-scale effect draws, shape ``(S,)``.
-    items : numpy.ndarray
+    items : array-like
         Items-scale (interpretable) effect draws, shape ``(S,)``.
     delta : float
         ROPE half-width on the items scale (the minimally-important difference).

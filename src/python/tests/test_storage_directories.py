@@ -65,6 +65,7 @@ def test_successful_promotion_stays_successful_when_caller_cleanup_fails(tmp_pat
 
     monkeypatch.setattr(shutil, "rmtree", deny_cleanup)
     result = promote_directory(source, destination, backup=backup, lock=Lock())
+    assert result.backup is not None
     with pytest.raises(PermissionError, match="retention cleanup denied"):
         shutil.rmtree(result.backup)
     assert result.destination == destination
@@ -505,5 +506,5 @@ def test_concurrent_reuse_of_one_backup_fails_without_overwriting_history(tmp_pa
 def test_lock_is_required_even_when_destination_is_absent(tmp_path):
     source = _tree(tmp_path / "new", "new result")
     with pytest.raises(TypeError):
-        promote_directory(source, tmp_path / "published", backup=tmp_path / "previous")
+        promote_directory(source, tmp_path / "published", backup=tmp_path / "previous")  # ty: ignore[missing-argument]
     assert _content(source) == "new result"

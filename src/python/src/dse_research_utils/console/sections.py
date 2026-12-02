@@ -11,7 +11,7 @@ the table builders in :mod:`dse_research_utils.console.tables` and
 """
 
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from rich.panel import Panel
@@ -101,7 +101,7 @@ def timed_section(
     timings: dict[str, float] | None = None,
     key: str | None = None,
     style: str = STYLE_SECTION,
-) -> Iterator[None]:
+) -> Generator[None]:
     """
     Context manager that emits a section header, times the block, and reports
     the elapsed duration on exit.

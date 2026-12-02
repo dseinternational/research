@@ -16,13 +16,14 @@ from dse_research_utils.statistics.models.hsgp_design import HSGPDesign, calibra
 
 
 def test_geometry_can_round_trip_as_plain_scalars_without_recalibration():
-    design = HSGPDesign.from_domain([-2.4712, -1, 0, 1.9], m=np.int64(15), c=1.5)
+    # NumPy integers are accepted and stored as plain int.
+    design = HSGPDesign.from_domain([-2.4712, -1, 0, 1.9], m=np.int64(15), c=1.5)  # ty: ignore[invalid-argument-type]
     assert design.m == 15
     assert design.L == (1.9 + 2.4712) / 2 * 1.5
     assert design.center == (-2.4712 + 1.9) / 2
     assert HSGPDesign(**json.loads(json.dumps(asdict(design)))) == design
     with pytest.raises(FrozenInstanceError):
-        design.m = 10
+        design.m = 10  # ty: ignore[invalid-assignment]
 
 
 @pytest.mark.parametrize("domain", [[-2.5, 1.9], [0, 2], [-1, 1]])
@@ -34,7 +35,7 @@ def test_calibration_matches_current_pymc_and_consumer_boundary_formula(domain, 
     if floor is not None and floor > c:
         m, _ = pm.gp.hsgp_approx.approx_hsgp_hyperparams(domain, [lengths[0] * c / floor, lengths[1]], "expquad")
         c = floor
-    result = calibrate_hsgp_1d(domain, ls_range=tuple(lengths), c_floor=floor)
+    result = calibrate_hsgp_1d(domain, ls_range=(lengths[0], lengths[1]), c_floor=floor)
     assert (result.m, result.L, result.center) == (m, (hi - lo) / 2 * c, (hi + lo) / 2)
 
 
@@ -120,7 +121,8 @@ def test_basis_supports_symbolic_mutable_inputs_without_recentring():
     with pm.Model() as model:
         x = pm.Data("x", np.array([[-1.0], [0.0], [1.0]]))
         gp = create_hsgp(design, cov_func=pm.gp.cov.Matern52(1, ls=0.5))
-        phi, spectrum = gp.prior_linearized(x)
+        # PyMC accepts shared data variables; its annotation lists arrays and TensorVariables.
+        phi, spectrum = gp.prior_linearized(x)  # ty: ignore[invalid-argument-type]
         assert model.free_RVs == []
     expected = (phi * spectrum).eval()
     with model:
@@ -145,7 +147,7 @@ def test_basis_supports_symbolic_mutable_inputs_without_recentring():
 )
 def test_invalid_saved_geometry_is_rejected(kwargs):
     with pytest.raises(ValueError):
-        HSGPDesign(**{"m": 10, "L": 2, "center": 0, **kwargs})
+        HSGPDesign(**{"m": 10, "L": 2, "center": 0, **kwargs})  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.parametrize(

@@ -262,7 +262,8 @@ def dataframe_table(
         justify = "left" if i == 0 and n_prefix_cols == 0 else "right"
         table.add_column(str(col), justify=justify, no_wrap=(i == 0 and n_prefix_cols == 0))
 
-    for position, (idx, row) in zip(positions, display_df.iterrows(), strict=True):
+    # pandas still supports iterrows; itertuples would change the types passed to format_value.
+    for position, (idx, row) in zip(positions, display_df.iterrows(), strict=True):  # ty: ignore[deprecated]
         cells = [format_value(row[c], precision=precision) for c in cols]
         if rank_column is not None:
             cells = [str(position + 1), *cells]

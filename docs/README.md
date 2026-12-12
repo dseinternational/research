@@ -20,9 +20,9 @@ The guides list the minimum release for the APIs they cover.
 
 ## Upgrade a consuming project
 
-The current release is `v0.19.4`. Read the notes for each release you cross, and check `src/python/pyproject.toml` at your target tag for its dependency requirements.
+Check that the target tag is available before you upgrade. Read the notes for each release you cross, and check `src/python/pyproject.toml` at your target tag for its dependency requirements.
 
-- [0.19.4](migrating-to-0.19.md) covers changes since 0.18.0, including separate notes for projects already on 0.19.3.
+- [0.19.5](migrating-to-0.19.md) covers changes since 0.18.0, including separate notes for projects already on 0.19.4.
 - [0.18.0](migrating-to-0.18.md) covers design-token colours and palette changes.
 - [0.17.0](migrating-to-0.17.md) covers diagnostic reductions and file permissions.
 

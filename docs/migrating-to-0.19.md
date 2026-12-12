@@ -1,13 +1,23 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words dateutil dtype fetchone isoparse jaxlib LKJ timedelta -->
+<!-- cspell:words dateutil dtype fetchone HSGP isoparse jaxlib LKJ timedelta -->
 
-# Upgrade to 0.19.4
+# Upgrade to 0.19.5
 
-These notes cover the tagged `v0.19.4` release, with `v0.18.0` as the baseline. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+These notes cover changes from 0.18.0 to 0.19.5. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
 
-## Changes since 0.19.3
+## Changes since 0.19.4
+
+PyMC 6.5 uses PyTensor 3.4. The new rules for combining numeric types can turn a calculation that mixes integers and 32-bit floats into a 64-bit calculation. If your model uses `float32`, check the types of constants and arrays. PyMC also changes how it scales coefficients and interprets the length scale in `HSGPPeriodic`. The shared `build_hsgp_1d` helper uses `HSGP`. Check models that use `HSGPPeriodic` directly before reusing stored fits. See the [PyMC 6.5 release notes](https://github.com/pymc-devs/pymc/releases/tag/v6.5.0).
+
+Scikit-learn 1.10 changes how its histogram gradient boosting models choose features at each split when `max_features < 1.0`. The same random seed can produce different trees. It also changes how `QuantileTransformer` estimates quantiles. Compare predictions and transformed inputs for affected pipelines. See the [scikit-learn 1.10 release notes](https://scikit-learn.org/stable/whats_new/v1.10.html#changed-models).
+
+For projects using `columnar`, Polars 2.2 changes the string search functions `str.find` and `str.find_many` to return character positions. Check code that uses those positions as byte offsets. For example, in the UTF-8 string `£5`, the digit `5` has position 1 but byte offset 2. SQL `DELETE` now changes the table registered in the SQL context. See the [Polars 2.2 release notes](https://github.com/pola-rs/polars/releases/tag/py-2.2.0).
+
+The design-token pin moves to `tokens/2026.3.8`. The colour file is unchanged from 0.19.4.
+
+## Changes in 0.19.4
 
 The base requirements move to PyMC 6.4.0, PyTensor 3.3.7 and pandas 3.1.1. The table below includes the other dependency changes. The build requirement moves from Hatchling 1.32.4 to 1.33.0.
 
@@ -23,28 +33,33 @@ Version 0.19.3 raised the base pandas minimum from 3.0.6 to 3.1.0 and the `colum
 
 ## Dependency minimums
 
-Minimums that increased between the two tags are listed below. The `all` extra inherits these increases.
+The table lists the minimums that rose since 0.18.0. The `all` extra includes these requirements.
 
-| Requirement        | Applies to                 | 0.18.0 minimum | 0.19.4 minimum |
-| ------------------ | -------------------------- | -------------- | -------------- |
-| azure-identity     | Base                       | 1.26.0         | 1.27.0         |
-| azure-storage-blob | Base                       | 12.31.0        | 12.31.1        |
-| h5netcdf           | Base                       | 1.8.1          | 1.8.2          |
-| numba              | Base                       | 0.67.0         | 0.68.0         |
-| numpy              | Base                       | 2.5.3          | 2.5.4          |
-| pandas             | Base                       | 3.0.6          | 3.1.1          |
-| pyarrow            | Base                       | 25.0.1         | 26.0.1         |
-| pymc               | Base                       | 6.3.2          | 6.4.0          |
-| pytensor           | Base                       | 3.3.3          | 3.3.7          |
-| orjson             | `io`                       | 3.12.0         | 3.13.0         |
-| jax                | `jax`                      | 0.11.2         | 0.12.0.1       |
-| shap               | `boosting`, `boosting-cpu` | 0.52.0         | 0.54.1         |
-| duckdb             | `columnar`                 | 1.5.6          | 2.0.0          |
-| polars             | `columnar`                 | 1.44.2         | 2.1.0          |
-| pyreadstat         | `columnar`                 | 1.3.6          | 1.3.7          |
-| zarr               | `storage`                  | 3.4.0          | 3.4.2          |
+| Requirement        | Applies to                 | 0.18.0 minimum | 0.19.4 minimum | 0.19.5 minimum |
+| ------------------ | -------------------------- | -------------- | -------------- | -------------- |
+| azure-identity     | Base                       | 1.26.0         | 1.27.0         | 1.27.1         |
+| azure-storage-blob | Base                       | 12.31.0        | 12.31.1        | 12.31.1        |
+| h5netcdf           | Base                       | 1.8.1          | 1.8.2          | 1.8.3          |
+| numba              | Base                       | 0.67.0         | 0.68.0         | 0.68.1         |
+| numpy              | Base                       | 2.5.3          | 2.5.4          | 2.5.5          |
+| pandas             | Base                       | 3.0.6          | 3.1.1          | 3.1.2          |
+| pyarrow            | Base                       | 25.0.1         | 26.0.1         | 26.0.1         |
+| pymc               | Base                       | 6.3.2          | 6.4.0          | 6.5.0          |
+| pytensor           | Base                       | 3.3.3          | 3.3.7          | 3.4.1          |
+| scikit-learn       | Base                       | 1.9.1          | 1.9.1          | 1.10.0         |
+| xarray             | Base                       | 2026.9.0       | 2026.9.0       | 2026.12.0      |
+| jupytext           | `notebook`                 | 1.19.6         | 1.19.6         | 1.19.8         |
+| optuna             | `tuning`                   | 5.0.0          | 5.0.0          | 5.1.0          |
+| optuna-integration | `tuning`                   | 5.0.0          | 5.0.0          | 5.1.0          |
+| orjson             | `io`                       | 3.12.0         | 3.13.0         | 3.13.0         |
+| jax                | `jax`                      | 0.11.2         | 0.12.0.1       | 0.12.1         |
+| shap               | `boosting`, `boosting-cpu` | 0.52.0         | 0.54.1         | 0.54.1         |
+| duckdb             | `columnar`                 | 1.5.6          | 2.0.0          | 2.0.1          |
+| polars             | `columnar`                 | 1.44.2         | 2.1.0          | 2.2.0          |
+| pyreadstat         | `columnar`                 | 1.3.6          | 1.3.7          | 1.3.8          |
+| zarr               | `storage`                  | 3.4.0          | 3.4.2          | 3.4.2          |
 
-PyTensor 3.3.7 limits Numba to 0.68.0. Numba 0.68 requires NumPy below 2.6, and PyMC 6.4 requires PyTensor below 3.4. [PyTensor requirements](https://github.com/pymc-devs/pytensor/blob/rel-3.3.7/pyproject.toml)
+PyMC 6.5 requires PyTensor below 3.5. PyTensor 3.4.1 limits Numba to 0.68.1, which requires NumPy below 2.6. [PyMC requirements](https://pypi.org/pypi/pymc/6.5.0/json) · [PyTensor requirements](https://pypi.org/pypi/pytensor/3.4.1/json) · [Numba requirements](https://pypi.org/pypi/numba/0.68.1/json)
 
 ## Changes to review in consuming projects
 
@@ -62,20 +77,20 @@ Pyreadstat 1.3.7 fixes parallel Polars reads of chunks that contain only missing
 
 ### JAX sampling
 
-The `jax` and `all` extras require JAX 0.12.0.1 or later. JAX 0.12 requires AVX2 and FMA instructions on x86-64 CPUs and changes some array and random-number APIs. The 0.12.0.1 patch fixes Windows CPU intrinsics. The `v0.19.4` lockfile pins JAX and jaxlib to that patch. [JAX 0.12.0 changes](https://docs.jax.dev/en/latest/changelog.html#jax-0-12-0-october-19-2026) · [0.12.0.1 patch](https://github.com/jax-ml/jax/releases/tag/jax-v0.12.0.1)
+In 0.19.5, the `jax` and `all` extras require JAX 0.12.1 or later. JAX 0.12 requires AVX2 and FMA instructions on x86-64 CPUs and changes some array and random-number APIs. The 0.12.0.1 patch fixes Windows CPU intrinsics. The `v0.19.4` lockfile pins JAX and jaxlib to that patch. [JAX 0.12.0 changes](https://docs.jax.dev/en/latest/changelog.html#jax-0-12-0-october-19-2026) · [0.12.0.1 patch](https://github.com/jax-ml/jax/releases/tag/jax-v0.12.0.1)
 
 ### Figure colours
 
-The design tokens advance from `tokens/2026.3.0` to `tokens/2026.3.7`. The default categorical order is now blue, orange, green, purple, teal and pink. In 0.18.0, green preceded orange. As a result, `CHART_COLOURS[1]` and `"C1"` become orange, while `CHART_COLOURS[2]` and `"C2"` become green. The default `categorical_palette` follows the same order. The deprecated `COLOUR_GREEN` and `COLOUR_ORANGE` names retain their named hues. These colour changes were already present in 0.19.3.
+The design tokens advance from `tokens/2026.3.0` to `tokens/2026.3.8`. The default categorical order is now blue, orange, green, purple, teal and pink. In 0.18.0, green preceded orange. As a result, `CHART_COLOURS[1]` and `"C1"` become orange, while `CHART_COLOURS[2]` and `"C2"` become green. The default `categorical_palette` follows the same order. The deprecated `COLOUR_GREEN` and `COLOUR_ORANGE` names retain their named hues. These colour changes were already present in 0.19.3.
 
 Regenerate representative figures and check series meanings, legends and labels. Committed figures change only when rendered again. The [0.18.0 notes](migrating-to-0.18.md) still apply to projects upgrading from an earlier release.
 
 ## Repository environment
 
-The contributor lockfile updates direct and indirect dependencies. Since 0.19.3, it advances python-dateutil from 3.0.0 to 4.0.0. Version 4.0 requires exact ASCII digit counts in the numeric fields accepted by `isoparse` and related parsers. Some malformed dates and offsets that it previously accepted now raise `ValueError`. It also fixes calculations for the 366th day of a leap year. See the [dateutil 4.0 release notes](https://github.com/dateutil/dateutil/releases/tag/4.0.0). Projects upgrading from 0.18.0 should also review the [dateutil 3.0 time-zone changes](https://github.com/dateutil/dateutil/releases/tag/3.0.0), including UTC offsets in daylight-saving clock-change gaps.
+The contributor lockfile updates direct and indirect dependencies. In 0.19.4, the lockfile moved python-dateutil from 3.0.0 to 4.0.0. Version 4.0 requires exact ASCII digit counts in the numeric fields accepted by `isoparse` and related parsers. Some malformed dates and offsets that it previously accepted now raise `ValueError`. It also fixes calculations for the 366th day of a leap year. See the [dateutil 4.0 release notes](https://github.com/dateutil/dateutil/releases/tag/4.0.0). Projects upgrading from 0.18.0 should also review the [dateutil 3.0 time-zone changes](https://github.com/dateutil/dateutil/releases/tag/3.0.0), including UTC offsets in daylight-saving clock-change gaps.
 
-For contributor tool versions, see the configuration and lock files at `v0.19.4`. Consumers resolve from the package requirements and their own constraints. [Release source](https://github.com/dseinternational/research/tree/v0.19.4)
+Contributors now use ty to check Python types. See the [repository setup and checks](../README.md#develop-in-this-repository). Each consuming project resolves dependencies from the package requirements and its own constraints.
 
 ## Upgrade
 
-Use `v0.19.4` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)
+Use `v0.19.5` as the target tag once it is available. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)

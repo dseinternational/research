@@ -145,8 +145,8 @@ def test_save_plotcollection_leaves_unrelated_figure_open(tmp_path):
 def test_save_real_plotcollection_titles_and_closes_only_owned_figures(tmp_path):
     azp = pytest.importorskip("arviz_plots")
     unrelated = _tiny_fig()
-    data = xr.Dataset({"theta": (("chain", "draw"), np.random.default_rng(0).normal(size=(2, 100)))})
-    pc = azp.plot_dist(data, backend="matplotlib")
+    posterior = xr.Dataset({"theta": (("chain", "draw"), np.random.default_rng(0).normal(size=(2, 100)))})
+    pc = azp.plot_dist(xr.DataTree.from_dict({"posterior": posterior}), backend="matplotlib")
     try:
         figures = np.asarray(pc.get_viz("figure"), dtype=object).ravel()
         assert figures.size

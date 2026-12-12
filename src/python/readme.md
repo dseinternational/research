@@ -9,13 +9,13 @@
 
 ## Install
 
-Install the `v0.19.4` release from your project's root.
+Once the `v0.19.5` tag is available, install it from your project's root.
 
 ```bash
-uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.4#subdirectory=src/python"
+uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.5#subdirectory=src/python"
 ```
 
-For an existing installation, follow the [upgrade procedure](../../docs/README.md#upgrade-a-consuming-project) and [0.19.4 notes](../../docs/migrating-to-0.19.md).
+For an existing installation, follow the [upgrade procedure](../../docs/README.md#upgrade-a-consuming-project) and [0.19.5 notes](../../docs/migrating-to-0.19.md).
 
 The base install includes PyMC, PyTensor, nutpie, ArviZ, PreliZ, numerical libraries and the h5netcdf/h5py engine used to save traces. See `pyproject.toml` in the target tag for dependency minimums. Add extras inside the dependency name in the install command, for example `dse-research-utils[graphs,viz]`.
 

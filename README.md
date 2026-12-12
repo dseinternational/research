@@ -9,10 +9,10 @@ Projects that use the Python package include [language-reading-predictors](https
 
 ## Use the library
 
-To install the `v0.19.4` release, run this in your project's root.
+Once the `v0.19.5` tag is available, run this in your project's root.
 
 ```bash
-uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.4#subdirectory=src/python"
+uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.5#subdirectory=src/python"
 ```
 
 See the [Python readme](src/python/readme.md) for extras and system requirements, and the [documentation index](docs/README.md) for usage guides and the upgrade procedure.

@@ -70,9 +70,12 @@ def test_public_center_initialisation_preserves_exact_stored_midpoint():
 def test_injected_covariance_preserves_named_variables_dims_logp_and_anchored_curve(parametrization, drop_first):
     design = HSGPDesign(10, 3.2, -0.3)
     x = np.array([-1.7, -1.1, 0.2, 1.3, 0.0])
+    x_new = np.array([[-1.5], [0.4], [1.1]])
+    n_coeffs = design.m - drop_first
+    coords = {"all_id": np.arange(len(x)), "predict_id": np.arange(len(x_new)), "basis": np.arange(n_coeffs)}
     outcomes = []
     for shared in (False, True):
-        with pm.Model(coords={"all_id": np.arange(len(x))}) as model:
+        with pm.Model(coords=coords) as model:
             # VG owns these names, the bounded lengthscale and prior order.
             ell_unit = pm.Beta("ell_unit", alpha=2, beta=3)
             ell = pm.Deterministic("ell", 0.2 + 0.8 * ell_unit)
@@ -82,12 +85,21 @@ def test_injected_covariance_preserves_named_variables_dims_logp_and_anchored_cu
             if shared:
                 gp = create_hsgp(design, cov_func=cov, parametrization=parametrization, drop_first=drop_first)
             else:
-                gp = pm.gp.HSGP(
-                    m=[design.m], L=[design.L], cov_func=cov, parametrization=parametrization, drop_first=drop_first
-                )
+                gp = pm.gp.HSGP(m=[design.m], L=[design.L], cov_func=cov, parametrization=parametrization)
                 gp._X_center = np.array([design.center])
             assert list(model.named_vars) == before
-            g = gp.prior("g_unit", X=x[:, None], dims="all_id")
+            if drop_first and not shared:
+                # Use the full PyMC basis as an independent reference for omitting its first column.
+                phi, sqrt_psd = gp.prior_linearized(x[:, None])
+                phi_new, _ = gp.prior_linearized(x_new)
+                centered = parametrization == "centered"
+                beta = pm.Normal("g_unit_hsgp_coeffs", sigma=sqrt_psd[1:] if centered else 1, dims="basis")
+                weights = beta if centered else beta * sqrt_psd[1:]
+                g = pm.Deterministic("g_unit", phi[:, 1:] @ weights, dims="all_id")
+                prediction = pm.Deterministic("prediction", phi_new[:, 1:] @ weights, dims="predict_id")
+            else:
+                g = gp.prior("g_unit", X=x[:, None], dims="all_id", hsgp_coeffs_dims="basis")
+                prediction = gp.conditional("prediction", Xnew=x_new, dims="predict_id")
             # Consumer-owned projection uses observed rows only, then anchors.
             basis = pt.as_tensor_variable(np.column_stack([np.ones(len(x)), x]))
             observed_basis = basis[:4]
@@ -95,11 +107,11 @@ def test_injected_covariance_preserves_named_variables_dims_logp_and_anchored_cu
             residual = g - basis @ coef
             curve = pm.Deterministic("latent", 0.2 + eta * (residual - residual[-1]), dims="all_id")
         point = model.initial_point()
-        point["g_unit_hsgp_coeffs"] = np.linspace(-1, 1, design.m - drop_first)
+        point["g_unit_hsgp_coeffs"] = np.linspace(-1, 1, n_coeffs)
         # In the centered form the lengthscale enters the coefficient prior,
         # not the curve conditional on those coefficients. Logp is checked too.
         compiled = model.compile_fn(
-            model.replace_rvs_by_values([curve]), inputs=model.value_vars, on_unused_input="ignore"
+            model.replace_rvs_by_values([curve, prediction]), inputs=model.value_vars, on_unused_input="ignore"
         )
         outcomes.append(
             (
@@ -111,7 +123,12 @@ def test_injected_covariance_preserves_named_variables_dims_logp_and_anchored_cu
             )
         )
     assert outcomes[0][:3] == outcomes[1][:3]
-    np.testing.assert_array_equal(outcomes[0][3], outcomes[1][3])
+    for actual, expected in zip(outcomes[0][3], outcomes[1][3], strict=True):
+        if drop_first:
+            # The reference slices the spectrum after its square root, which changes rounding.
+            np.testing.assert_allclose(actual, expected, rtol=1e-14, atol=1e-15)
+        else:
+            np.testing.assert_array_equal(actual, expected)
     assert outcomes[0][4] == outcomes[1][4]
     assert outcomes[1][3][0][-1] == 0.2
 

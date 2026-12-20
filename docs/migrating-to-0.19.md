@@ -1,13 +1,21 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words dateutil dtype fetchone HSGP isoparse jaxlib LKJ timedelta -->
+<!-- cspell:words centered dateutil dtype fetchone HSGP isoparse jaxlib LKJ noncentered timedelta -->
 
-# Upgrade to 0.19.5
+# Upgrade to 0.19.6
 
-These notes cover changes from 0.18.0 to 0.19.5. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+These notes cover changes from 0.18.0 to 0.19.6. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
 
-## Changes since 0.19.4
+## Changes in 0.19.6
+
+The base requirements move to PyMC 6.5.1 and h5netcdf 1.9.0.
+
+PyMC 6.5.1 removes `drop_first` from `pm.gp.HSGP`. The shared `create_hsgp` factory still accepts it and preserves the retained basis and coefficient names for both centered and noncentered coefficients. Review direct PyMC calls that pass `drop_first` before upgrading. The patch also fixes internal constants that promoted some distribution and GP calculations from `float32` to `float64`. Check affected models using your project's stored-fit rules. [PyMC 6.5.1 release notes](https://github.com/pymc-devs/pymc/releases/tag/v6.5.1)
+
+h5netcdf 1.9.0 caches variable and dimension metadata and fixes handling of nested groups in its legacy API. Check representative trace exports and reads as part of your project's upgrade. [h5netcdf 1.9.0 release notes](https://github.com/h5netcdf/h5netcdf/releases/tag/v1.9.0)
+
+## Changes in 0.19.5
 
 PyMC 6.5 uses PyTensor 3.4. The new rules for combining numeric types can turn a calculation that mixes integers and 32-bit floats into a 64-bit calculation. If your model uses `float32`, check the types of constants and arrays. PyMC also changes how it scales coefficients and interprets the length scale in `HSGPPeriodic`. The shared `build_hsgp_1d` helper uses `HSGP`. Check models that use `HSGPPeriodic` directly before reusing stored fits. See the [PyMC 6.5 release notes](https://github.com/pymc-devs/pymc/releases/tag/v6.5.0).
 
@@ -33,7 +41,7 @@ Version 0.19.3 raised the base pandas minimum from 3.0.6 to 3.1.0 and the `colum
 
 ## Dependency minimums
 
-The table lists the minimums that rose since 0.18.0. The `all` extra includes these requirements.
+The table lists the minimums that rose between 0.18.0 and 0.19.5. The `all` extra includes these requirements.
 
 | Requirement        | Applies to                 | 0.18.0 minimum | 0.19.4 minimum | 0.19.5 minimum |
 | ------------------ | -------------------------- | -------------- | -------------- | -------------- |
@@ -93,4 +101,4 @@ Contributors now use ty to check Python types. See the [repository setup and che
 
 ## Upgrade
 
-Use `v0.19.5` as the target tag once it is available. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)
+Use `v0.19.6` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)

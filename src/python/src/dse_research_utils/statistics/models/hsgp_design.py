@@ -11,7 +11,10 @@ from typing import Literal
 
 import numpy as np
 import pymc as pm
+import pytensor.tensor as pt
 from numpy.typing import ArrayLike
+from pymc.gp.hsgp_approx import calc_eigenvalues, calc_eigenvectors
+from pytensor.tensor.variable import TensorVariable
 
 
 def _finite_real(value: object, name: str) -> float:
@@ -194,6 +197,65 @@ def calibrate_hsgp_1d(
     return HSGPDesign(m=m, L=(hi - lo) / 2 * c, center=(lo + hi) / 2, calibration_version="pymc-expquad-v1")
 
 
+class _HSGPWithoutFirstBasis(pm.gp.HSGP):
+    """Retain the first-basis omission supported by PyMC through 6.5.0."""
+
+    cov_func: pm.gp.cov.Covariance
+
+    def __init__(
+        self,
+        design: HSGPDesign,
+        cov_func: pm.gp.cov.Covariance,
+        parametrization: Literal["centered", "noncentered"],
+    ) -> None:
+        super().__init__(m=[design.m], L=[design.L], cov_func=cov_func, parametrization=parametrization)
+        self._center = np.array([design.center])
+
+    def _basis(self, x: np.ndarray | TensorVariable) -> tuple[TensorVariable, TensorVariable]:
+        centered, _ = self.cov_func._slice(x - self._center)
+        m = [self.n_basis_vectors]
+        eigenvalues = calc_eigenvalues(self.L, m)
+        eigenvectors = calc_eigenvectors(centered, self.L, eigenvalues, m)
+        return eigenvectors[:, 1:], eigenvalues
+
+    def prior_linearized(self, X: np.ndarray | TensorVariable) -> tuple[TensorVariable, TensorVariable]:
+        """Return the retained basis and square root of its spectral density."""
+        basis, eigenvalues = self._basis(X)
+        # HSGP requires a concrete covariance with a spectral density, absent on PyMC's base class.
+        spectrum = self.cov_func.power_spectral_density(pt.sqrt(eigenvalues))  # ty: ignore[missing-attribute]
+        return basis, pt.sqrt(spectrum[1:])
+
+    def prior(
+        self,
+        name: str,
+        X: np.ndarray | TensorVariable,
+        dims: str | None = None,
+        hsgp_coeffs_dims: str | None = None,
+        *args: object,
+        **kwargs: object,
+    ) -> TensorVariable:
+        """Create PyMC's named coefficients and deterministic on the retained basis."""
+        basis, self._sqrt_psd = self.prior_linearized(X)
+        centered = self._parametrization == "centered"
+        self._beta = pm.Normal(
+            f"{name}_hsgp_coeffs",
+            sigma=self._sqrt_psd if centered else 1.0,
+            size=self.n_basis_vectors - 1,
+            dims=hsgp_coeffs_dims,
+        )
+        weights = self._beta if centered else self._beta * self._sqrt_psd
+        self.f = pm.Deterministic(name, self.mean_func(X) + basis @ weights, dims=dims)
+        return self.f
+
+    def _build_conditional(self, Xnew: np.ndarray | TensorVariable) -> TensorVariable:
+        try:
+            weights = self._beta if self._parametrization == "centered" else self._beta * self._sqrt_psd
+        except AttributeError as exc:
+            raise ValueError("Call prior(name, X) before creating an HSGP conditional") from exc
+        basis, _ = self._basis(Xnew)
+        return self.mean_func(Xnew) + basis @ weights
+
+
 def create_hsgp(
     design: HSGPDesign,
     *,
@@ -213,7 +275,7 @@ def create_hsgp(
     parametrization
         PyMC coefficient parameterisation; defaults to noncentered.
     drop_first
-        Whether PyMC drops the first basis function. At least one must remain.
+        Whether to drop the first basis function. At least one must remain.
 
     Returns
     -------
@@ -223,8 +285,8 @@ def create_hsgp(
 
     Notes
     -----
-    A public ``prior_linearized`` call on the centre alone fixes PyMC's midpoint
-    without private-state mutation or rounding the centre through ``center +/- L``.
+    The factory uses the saved centre directly, without rounding it through
+    ``center +/- L``.
     Inputs to subsequent PyMC calls must be finite, in the declared input units,
     and inside ``center +/- L``. Those mutable/symbolic inputs remain the caller's
     responsibility. This factory chooses no priors, dimensions or variable names.
@@ -239,8 +301,9 @@ def create_hsgp(
         raise ValueError("parametrization must be centered or noncentered")
     if not isinstance(drop_first, bool) or (drop_first and design.m == 1):
         raise ValueError("drop_first must be boolean and must leave at least one basis function")
-    gp = pm.gp.HSGP(
-        m=[design.m], L=[design.L], cov_func=cov_func, parametrization=parametrization, drop_first=drop_first
-    )
+    if drop_first:
+        gp = _HSGPWithoutFirstBasis(design, cov_func, parametrization)
+    else:
+        gp = pm.gp.HSGP(m=[design.m], L=[design.L], cov_func=cov_func, parametrization=parametrization)
     gp.prior_linearized(np.array([[design.center]]))
     return gp

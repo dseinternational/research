@@ -125,7 +125,7 @@ np.testing.assert_array_equal(full_basis.eval()[1:], subset_basis.eval())
 
 `c_floor=None` uses PyMC's calibration. A floor above PyMC's recommendation expands the boundary and recalculates the basis count to retain frequency coverage. Save the realised geometry with the fit and reuse it for new query rows. Record the PyMC version separately from the calibration recipe. Validate input units, scaling and approximation accuracy in the project, and rescale inputs if the geometry is unrepresentable.
 
-`create_hsgp` takes the caller's one-dimensional covariance and creates no random variables or model names. A public PyMC call fixes the saved centre before query rows enter the object. It supports centered and noncentered coefficients and an explicit first-basis removal option. Later numeric or symbolic query inputs must be finite, use the declared units and lie inside the saved domain. The caller remains responsible for those inputs and the covariance parameters.
+`create_hsgp` takes the caller's one-dimensional covariance and creates no random variables or model names. It fixes the saved centre before query rows enter the object. It supports centered and noncentered coefficients and an explicit first-basis removal option. Later numeric or symbolic query inputs must be finite, use the declared units and lie inside the saved domain. The caller remains responsible for those inputs and the covariance parameters.
 
 Keep priors, variable names and order, dimensions, observed-row projections and anchoring in the project. The high-level `build_hsgp_1d` uses shared calibration with its own prior and graph construction.
 

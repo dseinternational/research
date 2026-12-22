@@ -11,10 +11,10 @@ requires-python = ">=3.14"
 # Shared base requirements inherited by consuming projects. Keep dependency
 # minimums here; each consumer resolves its own environment.
 dependencies = [
-    "arviz-base>=1.3.1",
-    "arviz-plots>=1.3.2",
-    "arviz-stats>=1.3.3",
-    "arviz>=1.3.0",
+    "arviz-base>=1.4.0",
+    "arviz-plots>=1.4.0",
+    "arviz-stats>=1.4.0",
+    "arviz>=1.4.0",
     "azure-identity>=1.27.1",
     "azure-storage-blob>=12.31.1",
     "h5netcdf>=1.9.0",  # the only DataTree-capable netCDF engine; InferenceData.to_netcdf needs it
@@ -26,7 +26,7 @@ dependencies = [
     "pandas>=3.1.2",
     "preliz>=0.28.0",
     "psutil>=7.2.2",
-    "pyarrow>=26.0.1",  # pandas 3.x's default `str` dtype is Arrow-backed
+    "pyarrow>=27.0.0",  # pandas 3.x's default `str` dtype is Arrow-backed
     "pymc>=6.5.1",  # imported by dse_research_utils.statistics.models.*
     "pytensor>=3.4.1,<3.5",  # PyMC 6.5 requires PyTensor >=3.4,<3.5
     "rich>=15.0.0",
@@ -49,9 +49,9 @@ tuning = ["optuna>=5.1.0", "optuna-integration>=5.1.0"]
 io = ["orjson>=3.13.0", "tabulate>=0.10.0"]
 # Alternative sampler backends. PyMC samples with nutpie out of the box (core);
 # these add the JAX/NumPyro path for repos that use it.
-jax = ["jax>=0.12.1", "numpyro>=0.22.0"]  # CPU builds; GPU acceleration is an opt-in overlay
+jax = ["jax>=0.12.2", "numpyro>=0.23.0"]  # CPU builds; GPU acceleration is an opt-in overlay
 # Gradient boosting + explanation, previously declared per repo.
-boosting = ["lightgbm>=4.7.0", "shap>=0.54.1", "xgboost>=3.4.1"]
+boosting = ["lightgbm>=4.7.0", "shap>=0.54.1", "xgboost>=3.5.0"]
 # CPU-only variant of `boosting`, for repos that do no GPU training. xgboost's
 # default PyPI wheel is the GPU build on Linux and hard-requires
 # nvidia-nccl-cu13; `xgboost-cpu` is the same library built without GPU support,
@@ -67,12 +67,12 @@ boosting = ["lightgbm>=4.7.0", "shap>=0.54.1", "xgboost>=3.4.1"]
 boosting-cpu = [
     "lightgbm>=4.7.0",
     "shap>=0.54.1",
-    "xgboost-cpu>=3.4.1; sys_platform != 'darwin'",
-    "xgboost>=3.4.1; sys_platform == 'darwin'"
+    "xgboost-cpu>=3.5.0; sys_platform != 'darwin'",
+    "xgboost>=3.5.0; sys_platform == 'darwin'"
 ]
 # Columnar / statistical data formats. polars ships its own Rust Arrow and
 # interoperates zero-copy with the pyarrow in the core, so they move together.
-columnar = ["duckdb>=2.0.1", "polars>=2.2.0", "pyreadstat>=1.3.8"]
+columnar = ["duckdb>=2.0.1", "polars>=2.2.0", "pyreadstat>=1.3.9"]
 # Alternative array backend. The netCDF path (h5netcdf/h5py) is in the core,
 # because writing a trace is not optional; zarr is a genuine alternative.
 storage = ["zarr>=3.4.2"]

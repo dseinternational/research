@@ -1,11 +1,27 @@
 > [!NOTE]
-> Drafted by a LLM-based AI tool (Codex/GPT-6).
+> Drafted by a LLM-based AI tool (Codex/GPT-6 and Claude Code/Claude Opus 5.6).
 
-<!-- cspell:words centered dateutil dtype fetchone HSGP isoparse jaxlib LKJ noncentered timedelta -->
+<!-- cspell:words centered dateutil dtype fetchone HSGP isoparse jaxlib LKJ noncentered onehot prob timedelta -->
 
-# Upgrade to 0.19.6
+# Upgrade to 0.19.7
 
-These notes cover changes from 0.18.0 to 0.19.6. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+These notes cover changes from 0.18.0 to 0.19.7. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+
+## Changes in 0.19.7
+
+The base requirements move to ArviZ 1.4.0, including arviz-base, arviz-plots and arviz-stats, and PyArrow 27.0.0. The `jax` extra moves to JAX 0.12.2 and NumPyro 0.23.0, `boosting` and `boosting-cpu` to XGBoost 3.5.0, and `columnar` to pyreadstat 1.3.9. The library's own code is unchanged from 0.19.6.
+
+ArviZ 1.4 corrects the quantiles behind `ess_tail`, the effective sample size in the tails of a distribution. With the default interval probability of 0.89, ArviZ 1.3 used the 11% and 89% quantiles. ArviZ 1.4 uses 5.5% and 94.5%, the ends of the interval. `write_diagnostics_summary` and `sampling_quality` read this value, so a fit near the threshold of 400 can pass where it failed before, or fail where it passed. Recalculate the diagnostics for stored fits before comparing them with new ones, and apply your project's fit-acceptance rules to the result.
+
+`ess_tail` in `az.summary` now also follows the `ci_prob` argument. `get_summary_diagnostics` passes its `hdi_prob` argument to ArviZ, so changing that interval changes the reported `ess_tail`. The two gate helpers use `rcParams["stats.ci_prob"]`. Keep that setting the same across fits you compare. [arviz-stats 1.4.0 release notes](https://github.com/arviz-devs/arviz-stats/releases/tag/v1.4.0)
+
+XGBoost 3.5 uses one-hot splits by default for categorical features. Set `max_cat_to_onehot=4` to restore the previous behaviour. It also changes how several objectives estimate the intercept and curvature, removes the Poisson default for `max_delta_step`, and applies `scale_pos_weight` only to logistic objectives. Compare predictions and review tuned parameters for affected models. [XGBoost 3.5.0 release notes](https://xgboost.readthedocs.io/en/latest/changes/v3.5.0.html)
+
+PyArrow 27 writes Parquet files with version 2 data pages by default. If other software reads your exports, check that it supports them, or pass `data_page_version="1.0"` when writing. [Arrow 27.0.0 release notes](https://arrow.apache.org/release/27.0.0.html)
+
+JAX 0.12.2 changes the values that some random functions draw for a fixed key. It also always deletes input buffers marked for donation after execution. [JAX 0.12.2 release notes](https://github.com/jax-ml/jax/releases/tag/jax-v0.12.2)
+
+pyreadstat 1.3.9 gives each duplicated column name its own name and corrects the order of some labelled categories. Check imports that depend on either. [pyreadstat 1.3.9 release notes](https://github.com/Roche/pyreadstat/releases/tag/v1.3.9)
 
 ## Changes in 0.19.6
 
@@ -101,4 +117,4 @@ Contributors now use ty to check Python types. See the [repository setup and che
 
 ## Upgrade
 
-Use `v0.19.6` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)
+Use `v0.19.7` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)

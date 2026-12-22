@@ -12,7 +12,7 @@ Projects that use the Python package include [language-reading-predictors](https
 Run this in your project's root.
 
 ```bash
-uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.6#subdirectory=src/python"
+uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.7#subdirectory=src/python"
 ```
 
 See the [Python readme](src/python/readme.md) for extras and system requirements, and the [documentation index](docs/README.md) for usage guides and the upgrade procedure.

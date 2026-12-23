@@ -1,7 +1,7 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words srcset href src stylesheet srcsets preload iframe urllib symlink symlinks dcor dissimilarities dissimilarity linkage fcluster ndarray dtype float64 SciPy ELPD USBC VG LRP cutoff pathlib Nonempty endswith nonnegative int32 int64 DataFrame -->
+<!-- cspell:words srcset href src stylesheet symlink symlinks dissimilarity linkage dtype float64 SciPy cutoff pathlib Nonempty endswith nonnegative int32 int64 DataFrame -->
 
 # Shared report assets and feature groups
 

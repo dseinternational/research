@@ -46,7 +46,7 @@ pnpm run spellcheck
 pnpm run format:check
 ```
 
-Use `pnpm run format` to format tracked Markdown outside `data/**/*.md`. Follow the [contributor and agent instructions](AGENTS.md) for paragraph wrapping, source conventions, AI attribution and commits.
+Use `pnpm run format` to format tracked Markdown. Follow the [contributor and agent instructions](AGENTS.md) for paragraph wrapping, source conventions, AI attribution and commits.
 
 Cspell settings live in `cspell.yaml`. Add project terms to `cspell-words.txt`, one word per line.
 

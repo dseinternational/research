@@ -9,7 +9,7 @@ if (!["--check", "--write"].includes(mode)) {
   process.exit(2);
 }
 
-const trackedMarkdown = spawnSync("git", ["ls-files", "--", "*.md", ":(exclude)data/**/*.md"], {
+const trackedMarkdown = spawnSync("git", ["ls-files", "--", "*.md"], {
   encoding: "utf8",
 });
 

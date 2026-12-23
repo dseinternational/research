@@ -1,7 +1,7 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words HSGP ExpQuad PyMC NumPy DataFrame float64 float32 int32 ndarray nonfinite parametrization noncentered heldout OOF RMSE USBC LRP VG asdict keepdims quantile quantiles symlink symlinks nullable dtype dtypes ls pathlib prob allclose nanmean lengthscale dataclasses centered -->
+<!-- cspell:words HSGP ExpQuad PyMC NumPy DataFrame float64 float32 ndarray nonfinite noncentered heldout OOF RMSE asdict keepdims symlink symlinks dtype dtypes ls pathlib prob allclose nanmean lengthscale dataclasses centered -->
 
 # Directory, report and evaluation helpers
 

@@ -1,7 +1,7 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words pathlib dataclass shutil fsmonitor worktree umask -->
+<!-- cspell:words pathlib shutil fsmonitor worktree umask -->
 
 # Shared file writes and provenance
 

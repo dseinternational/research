@@ -17,11 +17,7 @@ from typing import TextIO
 
 from rich.console import Console
 from rich.panel import Panel
-from rich.rule import Rule
 from rich.table import Table
-from rich.text import Text
-
-from dse_research_utils.console.styles import STYLE_SECTION
 
 _console: Console | None = None
 
@@ -101,17 +97,3 @@ def print_table(table: Table) -> None:
 def print_panel(panel: Panel) -> None:
     """Print a rich ``Panel`` via the shared console."""
     get_console().print(panel)
-
-
-def print_rule(text: str, *, style: str = STYLE_SECTION) -> None:
-    """
-    Print a horizontal rule with styled label text.
-
-    Parameters
-    ----------
-    text : str
-        Label shown inside the rule.
-    style : str
-        Rich style applied to both the label and the rule itself.
-    """
-    get_console().print(Rule(Text(text, style=style), style=style))

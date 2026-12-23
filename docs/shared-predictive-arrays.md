@@ -1,7 +1,7 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words DataArray DataFrame MultiIndex PSIS ELPD dtype float32 float64 midpoint nan nonfinite missingness probs tolist nonempty nonoverlapping -->
+<!-- cspell:words DataArray DataFrame MultiIndex dtype float32 float64 midpoint nan probs tolist nonempty nonoverlapping -->
 
 # Shared sample arrays and predictive summaries
 

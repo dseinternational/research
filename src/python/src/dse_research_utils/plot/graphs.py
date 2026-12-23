@@ -28,8 +28,8 @@ def draw_causal_graph(
         import graphviz as gr
     except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency
         raise ModuleNotFoundError(
-            "draw_causal_graph requires graphviz; install the 'graphs' extra "
-            "(pip install dse-research-utils[graphs]) and the system Graphviz binaries."
+            "draw_causal_graph requires graphviz; install the 'graphs' extra of dse-research-utils "
+            "and the system Graphviz binaries."
         ) from exc
 
     g = gr.Digraph(graph_attr={"rankdir": graph_direction})
@@ -61,7 +61,7 @@ def plot_graph(graph: Any, **graph_kwargs: Any) -> Any:
         import networkx as nx
     except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency
         raise ModuleNotFoundError(
-            "plot_graph requires networkx; install the 'graphs' extra (pip install dse-research-utils[graphs])."
+            "plot_graph requires networkx; install the 'graphs' extra of dse-research-utils."
         ) from exc
 
     # convert to networkx.DiGraph, if needed

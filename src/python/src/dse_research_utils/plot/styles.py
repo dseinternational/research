@@ -131,7 +131,6 @@ DEFAULT_STYLE_DICT = {
         "DejaVu Sans",
         "sans-serif",
     ],
-    # "font.stretch": "semi-condensed",
     "font.size": FONT_SIZE_DEFAULT,
     "text.color": TEXT_COLOUR,
     # Math Text

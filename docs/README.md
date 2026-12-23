@@ -1,8 +1,6 @@
 > [!NOTE]
 > Drafted by a LLM-based AI tool (Codex/GPT-6).
 
-<!-- cspell:words HSGP -->
-
 # Documentation
 
 Start with the [repository readme](../README.md) for contributor setup or the [Python readme](../src/python/readme.md) for installation, extras and the package map.

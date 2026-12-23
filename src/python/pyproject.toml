@@ -46,7 +46,7 @@ graphs = ["graphviz>=0.21", "networkx>=3.7"]  # dse_research_utils.plot.graphs â
 notebook = ["jupyter>=1.1.1", "jupytext>=1.19.8"]  # notebook/Jupyter stack (ipython drives plot.io.display_image)
 dependence = ["dcor>=0.7"]              # dse_research_utils.ml.feature_dependence.distance_corr_matrix
 tuning = ["optuna>=5.1.0", "optuna-integration>=5.1.0"]
-io = ["orjson>=3.13.0", "tabulate>=0.10.0"]
+io = ["tabulate>=0.10.0"]
 # Alternative sampler backends. PyMC samples with nutpie out of the box (core);
 # these add the JAX/NumPyro path for repos that use it.
 jax = ["jax>=0.12.2", "numpyro>=0.23.0"]  # CPU builds; GPU acceleration is an opt-in overlay

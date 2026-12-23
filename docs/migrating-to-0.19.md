@@ -3,9 +3,15 @@
 
 <!-- cspell:words centered dateutil dtype fetchone HSGP isoparse jaxlib LKJ noncentered onehot prob timedelta -->
 
-# Upgrade to 0.19.7
+# Upgrade to 0.19.8
 
-These notes cover changes from 0.18.0 to 0.19.7. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+These notes cover changes from 0.18.0 to 0.19.8. Python 3.14 remains the minimum. Review the changes that affect your project's models, data and figures.
+
+## Changes in 0.19.8
+
+The `io` and `all` extras drop `orjson` because [the affected releases can corrupt memory when writing JSON](https://github.com/advisories/GHSA-x24x-6cph-g679). Both extras still install `tabulate` for pandas' `to_markdown()`.
+
+After updating your lockfile and syncing, check whether another dependency still installs `orjson`. Restart running Jupyter servers and kernels so they can use Python's standard `json` module. If your own code imports `orjson`, review those calls before upgrading. For example, `json.dumps()` returns text where `orjson.dumps()` returns bytes.
 
 ## Changes in 0.19.7
 
@@ -117,4 +123,4 @@ Contributors now use ty to check Python types. See the [repository setup and che
 
 ## Upgrade
 
-Use `v0.19.7` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)
+Use `v0.19.8` as the target tag. Compare data schemas, date handling, representative model diagnostics and rendered figures as part of the project's checks. [Shared upgrade procedure](README.md#upgrade-a-consuming-project)

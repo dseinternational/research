@@ -12,10 +12,10 @@
 Install from your project's root.
 
 ```bash
-uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.7#subdirectory=src/python"
+uv add "dse-research-utils @ git+https://github.com/dseinternational/research.git@v0.19.8#subdirectory=src/python"
 ```
 
-For an existing installation, follow the [upgrade procedure](../../docs/README.md#upgrade-a-consuming-project) and [0.19.7 notes](../../docs/migrating-to-0.19.md).
+For an existing installation, follow the [upgrade procedure](../../docs/README.md#upgrade-a-consuming-project) and [0.19.8 notes](../../docs/migrating-to-0.19.md).
 
 The base install includes PyMC, PyTensor, nutpie, ArviZ, PreliZ, numerical libraries and the h5netcdf/h5py engine used to save traces. See `pyproject.toml` in the target tag for dependency minimums. Add extras inside the dependency name in the install command, for example `dse-research-utils[graphs,viz]`.
 
@@ -26,7 +26,7 @@ The base install includes PyMC, PyTensor, nutpie, ArviZ, PreliZ, numerical libra
 | `notebook`     | jupyter, jupytext                           | Notebooks and image display                     |
 | `dependence`   | dcor                                        | Distance correlation                            |
 | `tuning`       | optuna, optuna-integration                  | Parameter search                                |
-| `io`           | orjson, tabulate                            | JSON and table output                           |
+| `io`           | tabulate                                    | Markdown tables with pandas                     |
 | `jax`          | jax, numpyro                                | Alternative sampling backends                   |
 | `boosting`     | lightgbm, xgboost, shap                     | Gradient boosting and explanation               |
 | `boosting-cpu` | lightgbm, xgboost-cpu, shap                 | CPU-only boosting (xgboost on macOS)            |

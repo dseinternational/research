@@ -126,8 +126,7 @@ def describe(series: list[float] | np.ndarray | pd.Series, alpha: float) -> pd.S
         stats["shapiro_normality"] = shapiro_result.pvalue > alpha
 
     try:
-        # scipy-stubs 1.18.1.1 spell this method "interpolated"; SciPy accepts only "interpolate".
-        anderson_result = anderson(series_non_na, method="interpolate")  # ty: ignore[no-matching-overload]
+        anderson_result = anderson(series_non_na, method="interpolate")
         stats["anderson_stat"] = anderson_result.statistic
         stats["anderson_pvalue"] = anderson_result.pvalue
     except Exception:

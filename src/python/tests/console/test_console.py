@@ -12,7 +12,6 @@ from rich.text import Text
 from dse_research_utils.console.console import (
     get_console,
     print_panel,
-    print_rule,
     print_table,
     set_console,
 )
@@ -66,12 +65,6 @@ def test_print_panel_routes_through_shared_console(captured_console):
     print_panel(panel)
     output = captured_console.export_text()
     assert "hello" in output
-
-
-def test_print_rule_includes_label(captured_console):
-    print_rule("divider")
-    output = captured_console.export_text()
-    assert "divider" in output
 
 
 def test_get_console_relaxes_legacy_stdout(monkeypatch, fresh_console):

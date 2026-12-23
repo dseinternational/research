@@ -5,8 +5,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import arviz as az
-import pandas as pd
 import pymc as pm
 import pytensor.tensor as pt
 from pytensor.tensor.variable import TensorVariable
@@ -18,7 +16,6 @@ from dse_research_utils.plot.styles import FONT_FAMILY_DEFAULT
 
 if TYPE_CHECKING:
     from graphviz import Digraph
-    from xarray import DataTree
 
 
 def logit(p: Any, eps: float = EPSILON) -> Any:
@@ -72,8 +69,8 @@ def model_to_graphviz(model: pm.Model, *, dpi: int | None = None) -> Digraph:
         import graphviz as _graphviz  # noqa: F401
     except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency
         raise ModuleNotFoundError(
-            "model_to_graphviz requires graphviz; install the 'graphs' extra "
-            "(pip install dse-research-utils[graphs]) and the system Graphviz binaries."
+            "model_to_graphviz requires graphviz; install the 'graphs' extra of dse-research-utils "
+            "and the system Graphviz binaries."
         ) from exc
 
     # Graphviz writes fontname verbatim into SVG font-family, so name a generic
@@ -110,37 +107,3 @@ def get_variables_dict(model: pm.Model) -> dict[str, TensorVariable]:
     for rv in model.observed_RVs:
         variables[rv.name] = rv
     return variables
-
-
-def get_summary_diagnostics(
-    model: pm.Model,
-    trace: DataTree,
-    round_to: int = 3,
-    hdi_prob: float = 0.89,
-) -> pd.DataFrame:
-    """
-    Get summary diagnostics for the PyMC model.
-
-    Parameters
-    ----------
-    model : pm.Model
-        The PyMC model to analyze.
-    trace : xarray.DataTree
-        The trace object containing the samples from the model.
-
-    Returns
-    -------
-    pd.DataFrame
-        A DataFrame containing the summary diagnostics for each variable.
-    """
-    var_names = [var.name for var in model.unobserved_RVs if var.size.eval() <= 2]
-
-    diagnostics_df = az.summary(
-        trace,
-        var_names=var_names,
-        round_to=round_to,
-        ci_prob=hdi_prob,
-        ci_kind="hdi",
-    )
-
-    return diagnostics_df

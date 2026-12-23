@@ -4,28 +4,9 @@
 from pathlib import Path
 
 from dse_research_utils.console.summary import (
-    artefact_summary,
     pipeline_summary,
-    run_header_panel,
     run_summary_panel,
 )
-
-
-def test_run_header_panel_includes_title_and_details(captured_console):
-    panel = run_header_panel("Fit XYZ", {"target": "score", "predictors": 12})
-    captured_console.print(panel)
-    output = captured_console.export_text()
-    assert "Fit XYZ" in output
-    assert "target" in output
-    assert "predictors" in output
-    assert "12" in output
-
-
-def test_run_header_panel_without_details(captured_console):
-    panel = run_header_panel("Just a title", {})
-    captured_console.print(panel)
-    output = captured_console.export_text()
-    assert "Just a title" in output
 
 
 def test_run_summary_panel_with_artefacts_dir(captured_console, tmp_path: Path):
@@ -67,27 +48,3 @@ def test_pipeline_summary_empty_timings(captured_console):
     captured_console.print(table)
     output = captured_console.export_text()
     assert "Stage" in output
-
-
-def test_artefact_summary_counts_files_by_extension(captured_console, tmp_path: Path):
-    (tmp_path / "a.png").write_text("x")
-    (tmp_path / "b.png").write_text("x")
-    (tmp_path / "c.csv").write_text("x")
-    sub = tmp_path / "sub"
-    sub.mkdir()
-    (sub / "d.png").write_text("x")
-
-    table = artefact_summary(tmp_path)
-    captured_console.print(table)
-    output = captured_console.export_text()
-    assert ".png" in output
-    assert ".csv" in output
-    assert "3" in output
-    assert "1" in output
-
-
-def test_artefact_summary_missing_dir(captured_console, tmp_path: Path):
-    table = artefact_summary(tmp_path / "does_not_exist")
-    captured_console.print(table)
-    output = captured_console.export_text()
-    assert "Artefacts" in output

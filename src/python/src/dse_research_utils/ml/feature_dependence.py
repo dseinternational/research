@@ -6,9 +6,8 @@
 Spearman / distance-correlation / mutual-information dissimilarity matrices over a
 ``(n_samples, n_features)`` design, plus an average-linkage helper, for feature
 clustering and redundancy analysis. Distance correlation uses the optional ``dcor``
-dependency (install the ``dependence`` extra: ``pip install
-dse-research-utils[dependence]``), imported lazily so it is only required when
-that path is used.
+dependency (install the ``dependence`` extra), imported lazily so it is only
+required when that path is used.
 """
 
 from __future__ import annotations
@@ -86,8 +85,7 @@ def distance_corr_matrix(X: pd.DataFrame | np.ndarray | list[float]) -> np.ndarr
         import dcor  # lazy: only this function needs the optional dependency
     except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency
         raise ModuleNotFoundError(
-            "distance_corr_matrix requires dcor; install the 'dependence' extra "
-            "(pip install dse-research-utils[dependence])."
+            "distance_corr_matrix requires dcor; install the 'dependence' extra of dse-research-utils."
         ) from exc
 
     X = np.asarray(X, dtype=np.float64)

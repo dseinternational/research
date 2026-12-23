@@ -45,8 +45,7 @@ def plot_histograms(
 
     Notes
     -----
-    Requires ``seaborn`` (install the ``viz`` extra: ``pip install
-    dse-research-utils[viz]``).
+    Requires ``seaborn`` (install the ``viz`` extra).
     """
     if max_cols < 1:
         raise ValueError("max_cols must be at least 1.")
@@ -57,7 +56,7 @@ def plot_histograms(
         import seaborn as sns
     except ModuleNotFoundError as exc:  # pragma: no cover - optional dependency
         raise ModuleNotFoundError(
-            "plot_histograms requires seaborn; install the 'viz' extra (pip install dse-research-utils[viz])."
+            "plot_histograms requires seaborn; install the 'viz' extra of dse-research-utils."
         ) from exc
 
     df = data.select_dtypes(include=["number"])

@@ -32,7 +32,7 @@ uv build --package dse-research-utils
 
 [ty](https://docs.astral.sh/ty/) checks the library and tests with the `[tool.ty]` settings in the root `pyproject.toml`. In VS Code, install the recommended ty extension and select `.venv` as the Python interpreter. The workspace settings replace Pylance with the ty language server, which then runs the locked ty from `.venv`, so the Problems panel shows the same diagnostics as CI. Do not override the project configuration with `ty.configuration` in editor settings.
 
-The root `pyproject.toml` defines the contributor workspace and its development groups. Each consumer resolves the package requirements from `src/python/pyproject.toml` in its own lockfile.
+The root `pyproject.toml` defines the contributor workspace and its `dev` dependency group. Each consumer resolves the package requirements from `src/python/pyproject.toml` in its own lockfile.
 
 `uv.lock` covers CPython on Linux x86_64 and ARM64, Apple silicon macOS, and native Windows x64. CI runs the Python tests on Linux ARM64 and Windows x64.
 

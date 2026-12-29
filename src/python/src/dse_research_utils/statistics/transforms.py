@@ -86,8 +86,7 @@ def invlogit(x: float | np.ndarray) -> float | np.ndarray:
 
     For symbolic PyMC model expressions, use ``pm.math.sigmoid`` instead.
     """
-    # ty does not match scipy-stubs' optype `JustFloat` overloads, so a float argument finds no overload.
-    return expit(x)  # ty: ignore[no-matching-overload]
+    return expit(x)
 
 
 @overload
